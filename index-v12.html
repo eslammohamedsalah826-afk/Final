@@ -1,0 +1,3268 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=5.0" />
+  <title>منصة el ES — حل أسئلة جميع مواد الصف الأول الثانوي</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;600;700;800;900&display=swap" rel="stylesheet">
+  <style>
+    :root {
+      --bg: #f8fafc;
+      --surface: #ffffff;
+      --surface-2: #f1f5f9;
+      --text: #0f172a;
+      --text-muted: #475569;
+      --border: #e2e8f0;
+      --primary: #0f766e;
+      --primary-hover: #115e59;
+      --primary-soft: #ccfbf1;
+      --accent: #d97706;
+      --shadow: 0 10px 25px -5px rgba(15, 23, 42, 0.08);
+    }
+
+    body.dark {
+      --bg: #0b1120;
+      --surface: #1e293b;
+      --surface-2: #0f172a;
+      --text: #f8fafc;
+      --text-muted: #94a3b8;
+      --border: #334155;
+      --primary: #14b8a6;
+      --primary-hover: #0d9488;
+      --primary-soft: rgba(20, 184, 166, 0.15);
+      --accent: #f59e0b;
+      --shadow: 0 10px 25px -5px rgba(0, 0, 0, 0.45);
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+      font-family: 'Cairo', sans-serif;
+      -webkit-tap-highlight-color: transparent;
+    }
+
+    body {
+      background-color: var(--bg);
+      color: var(--text);
+      min-height: 100dvh;
+      transition: background-color 0.25s ease, color 0.25s ease;
+      position: relative;
+      overflow-x: clip;
+    }
+
+    body.locked-auth {
+      overflow: hidden;
+    }
+
+    body.locked-auth header,
+    body.locked-auth main,
+    body.locked-auth .chat-fab,
+    body.locked-auth .chat-drawer {
+      filter: blur(8px);
+      pointer-events: none;
+      user-select: none;
+    }
+
+    .watermark-bg {
+      position: fixed;
+      inset: 0;
+      pointer-events: none;
+      z-index: 0;
+      opacity: 0.9;
+    }
+
+    /* Login Gate Overlay — Registered 30 Users Only */
+    .auth-gate {
+      position: fixed;
+      inset: 0;
+      z-index: 200;
+      background: rgba(2, 6, 23, 0.78);
+      backdrop-filter: blur(8px);
+      display: none;
+      align-items: center;
+      justify-content: center;
+      padding: clamp(0.75rem, 3vw, 1.5rem);
+      overflow-y: auto;
+    }
+
+    .auth-gate.open {
+      display: flex;
+    }
+
+    .auth-card {
+      width: 100%;
+      max-width: 440px;
+      background: var(--surface);
+      border: 1.5px solid var(--border);
+      border-radius: 22px;
+      padding: clamp(1.1rem, 4vw, 1.85rem);
+      box-shadow: 0 25px 60px rgba(0, 0, 0, 0.5);
+      display: flex;
+      flex-direction: column;
+      gap: 0.9rem;
+      position: relative;
+      z-index: 201;
+    }
+
+    .auth-top-banner {
+      background: linear-gradient(135deg, #ef4444, #b91c1c);
+      color: #ffffff;
+      text-align: center;
+      padding: 0.65rem 0.9rem;
+      border-radius: 14px;
+      font-size: clamp(0.95rem, 3.2vw, 1.12rem);
+      font-weight: 900;
+      letter-spacing: 0.2px;
+      box-shadow: 0 6px 18px rgba(220, 38, 38, 0.35);
+      border: 1px solid rgba(255, 255, 255, 0.25);
+    }
+
+    .remaining-banner {
+      background: var(--primary-soft);
+      border: 1.5px solid var(--primary);
+      color: var(--primary);
+      text-align: center;
+      padding: 0.55rem 0.85rem;
+      border-radius: 12px;
+      font-size: clamp(0.86rem, 2.8vw, 0.98rem);
+      font-weight: 900;
+    }
+
+    .auth-brand-row {
+      display: flex;
+      align-items: center;
+      gap: 0.75rem;
+    }
+
+    .auth-brand-row h2 {
+      font-size: clamp(1.1rem, 3.6vw, 1.3rem);
+      font-weight: 900;
+      color: var(--primary);
+      line-height: 1.25;
+    }
+
+    .auth-brand-row p {
+      font-size: 0.8rem;
+      color: var(--text-muted);
+      font-weight: 700;
+    }
+
+    .auth-field {
+      display: flex;
+      flex-direction: column;
+      gap: 0.35rem;
+    }
+
+    .auth-field label {
+      font-size: 0.86rem;
+      font-weight: 800;
+      color: var(--text);
+    }
+
+    .auth-field input {
+      width: 100%;
+      padding: 0.7rem 0.9rem;
+      border-radius: 12px;
+      border: 1.5px solid var(--border);
+      background: var(--surface-2);
+      color: var(--text);
+      font-size: 0.95rem;
+      font-weight: 700;
+      direction: ltr;
+      text-align: left;
+      outline: none;
+      transition: border-color 0.2s;
+    }
+
+    .auth-field input:focus {
+      border-color: var(--primary);
+    }
+
+    .btn-login {
+      width: 100%;
+      padding: 0.78rem 1.2rem;
+      border: none;
+      border-radius: 12px;
+      background: linear-gradient(135deg, var(--primary), #0d9488);
+      color: #ffffff;
+      font-size: 0.98rem;
+      font-weight: 900;
+      cursor: pointer;
+      box-shadow: 0 8px 18px rgba(15, 118, 110, 0.3);
+      transition: transform 0.15s ease;
+    }
+
+    .btn-login:hover {
+      transform: translateY(-1px);
+    }
+
+    .auth-error {
+      display: none;
+      background: rgba(239, 68, 68, 0.12);
+      border: 1px solid rgba(239, 68, 68, 0.45);
+      color: #dc2626;
+      padding: 0.6rem 0.8rem;
+      border-radius: 10px;
+      font-size: 0.84rem;
+      font-weight: 800;
+      text-align: center;
+    }
+
+    body.dark .auth-error {
+      color: #fca5a5;
+    }
+
+    .auth-footer-note {
+      font-size: 0.77rem;
+      color: var(--text-muted);
+      font-weight: 700;
+      text-align: center;
+      line-height: 1.55;
+      border-top: 1px solid var(--border);
+      padding-top: 0.7rem;
+    }
+
+    header {
+      position: sticky;
+      top: 0;
+      z-index: 50;
+      background: var(--surface);
+      border-bottom: 1px solid var(--border);
+      padding: clamp(0.65rem, 2vw, 0.9rem) clamp(0.85rem, 3vw, 1.5rem);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      flex-wrap: wrap;
+      gap: 0.65rem;
+      box-shadow: 0 2px 12px rgba(0, 0, 0, 0.04);
+    }
+
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 0.7rem;
+      min-width: 0;
+      flex: 1 1 240px;
+    }
+
+    .brand-logo {
+      width: clamp(38px, 8vw, 44px);
+      height: clamp(38px, 8vw, 44px);
+      flex-shrink: 0;
+      border-radius: 12px;
+      background: linear-gradient(135deg, var(--primary), #0d9488);
+      color: #fff;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-weight: 900;
+      font-size: clamp(0.95rem, 3vw, 1.15rem);
+      box-shadow: 0 4px 12px rgba(15, 118, 110, 0.3);
+    }
+
+    .brand-text {
+      min-width: 0;
+    }
+
+    .brand-text h1 {
+      font-size: clamp(1.05rem, 3.5vw, 1.28rem);
+      font-weight: 900;
+      line-height: 1.2;
+      color: var(--primary);
+    }
+
+    .brand-text span {
+      display: block;
+      font-size: clamp(0.72rem, 2.3vw, 0.82rem);
+      color: var(--text-muted);
+      font-weight: 600;
+    }
+
+    .header-actions {
+      display: flex;
+      align-items: center;
+      gap: 0.5rem;
+      flex-wrap: wrap;
+    }
+
+    .user-pill {
+      background: var(--primary-soft);
+      color: var(--primary);
+      border: 1px solid var(--primary);
+      padding: 0.35rem 0.7rem;
+      border-radius: 999px;
+      font-size: 0.78rem;
+      font-weight: 800;
+      direction: ltr;
+    }
+
+    .btn-send-es {
+      display: inline-flex;
+      align-items: center;
+      gap: 0.5rem;
+      background: linear-gradient(135deg, #ef4444, #b91c1c);
+      color: #ffffff;
+      text-decoration: none;
+      font-weight: 800;
+      font-size: clamp(0.8rem, 2.5vw, 0.92rem);
+      padding: 0.48rem 0.9rem;
+      border-radius: 999px;
+      border: 1.5px solid #fca5a5;
+      cursor: pointer;
+      box-shadow: 0 0 12px rgba(239, 68, 68, 0.75), 0 0 24px rgba(220, 38, 38, 0.45);
+      animation: redPulse 1.6s infinite alternate;
+      transition: transform 0.2s ease;
+      white-space: nowrap;
+    }
+
+    .btn-send-es:hover {
+      transform: scale(1.04);
+    }
+
+    @keyframes redPulse {
+      0% {
+        box-shadow: 0 0 8px rgba(239, 68, 68, 0.7), 0 0 18px rgba(239, 68, 68, 0.4);
+      }
+      100% {
+        box-shadow: 0 0 16px rgba(255, 50, 50, 1), 0 0 32px rgba(239, 68, 68, 0.85);
+      }
+    }
+
+    .eyes-wrapper {
+      display: inline-flex;
+      align-items: center;
+      gap: 3px;
+      background: rgba(0, 0, 0, 0.25);
+      padding: 3px 6px;
+      border-radius: 999px;
+    }
+
+    .eye {
+      width: 10px;
+      height: 10px;
+      background: #ffffff;
+      border-radius: 50%;
+      position: relative;
+      overflow: hidden;
+      animation: blinkEye 3.6s infinite;
+    }
+
+    .pupil {
+      width: 4.5px;
+      height: 4.5px;
+      background: #0f172a;
+      border-radius: 50%;
+      position: absolute;
+      top: 2.5px;
+      left: 2.5px;
+      animation: lookAround 4s infinite ease-in-out;
+    }
+
+    @keyframes blinkEye {
+      0%, 92%, 100% { transform: scaleY(1); }
+      95% { transform: scaleY(0.1); }
+    }
+
+    @keyframes lookAround {
+      0%, 100% { transform: translate(0, 0); }
+      25% { transform: translate(2px, -1px); }
+      50% { transform: translate(-2px, 1px); }
+      75% { transform: translate(1px, 1px); }
+    }
+
+    .icon-btn {
+      background: var(--surface-2);
+      color: var(--text);
+      border: 1px solid var(--border);
+      padding: 0.48rem 0.78rem;
+      border-radius: 10px;
+      font-weight: 700;
+      font-size: clamp(0.78rem, 2.4vw, 0.88rem);
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      gap: 0.35rem;
+      transition: all 0.2s;
+      white-space: nowrap;
+    }
+
+    .icon-btn:hover {
+      border-color: var(--primary);
+      color: var(--primary);
+    }
+
+    main {
+      position: relative;
+      z-index: 10;
+      width: 100%;
+      max-width: 1320px;
+      margin: clamp(0.9rem, 2.5vw, 1.5rem) auto 3rem;
+      padding: 0 clamp(0.75rem, 2.5vw, 1.25rem);
+      display: flex;
+      flex-direction: column;
+      gap: clamp(0.9rem, 2.2vw, 1.25rem);
+    }
+
+    .card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 18px;
+      padding: clamp(0.95rem, 3vw, 1.35rem);
+      box-shadow: var(--shadow);
+      min-width: 0;
+    }
+
+    .api-bar {
+      display: flex;
+      flex-direction: column;
+      gap: 0.65rem;
+      background: linear-gradient(135deg, var(--primary-soft), transparent);
+      border: 1.5px dashed var(--primary);
+    }
+
+    .api-bar-top {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      flex-wrap: wrap;
+      gap: 0.5rem;
+    }
+
+    .api-bar-top h2 {
+      font-size: clamp(0.92rem, 2.8vw, 1.05rem);
+      font-weight: 800;
+      color: var(--primary);
+    }
+
+    .api-link {
+      font-size: 0.82rem;
+      font-weight: 700;
+      color: var(--accent);
+      text-decoration: underline;
+    }
+
+    .api-input-group {
+      display: flex;
+      gap: 0.5rem;
+      flex-wrap: wrap;
+    }
+
+    .api-input-group input {
+      flex: 1 1 220px;
+      min-width: 0;
+      padding: 0.62rem 0.9rem;
+      border-radius: 10px;
+      border: 1px solid var(--border);
+      background: var(--surface);
+      color: var(--text);
+      font-size: 0.9rem;
+      direction: ltr;
+    }
+
+    .btn-save-key {
+      background: var(--primary);
+      color: #fff;
+      border: none;
+      padding: 0.62rem 1.15rem;
+      border-radius: 10px;
+      font-weight: 700;
+      cursor: pointer;
+      white-space: nowrap;
+    }
+
+    .api-status {
+      font-size: 0.82rem;
+      font-weight: 700;
+      color: var(--text-muted);
+    }
+
+    .workspace-grid {
+      display: grid;
+      grid-template-columns: minmax(0, 1.08fr) minmax(0, 1.12fr);
+      gap: clamp(0.9rem, 2.2vw, 1.25rem);
+      align-items: start;
+    }
+
+    @media (max-width: 960px) {
+      .workspace-grid {
+        grid-template-columns: minmax(0, 1fr);
+      }
+    }
+
+    .section-label {
+      font-size: clamp(0.86rem, 2.6vw, 0.95rem);
+      font-weight: 800;
+      margin-bottom: 0.55rem;
+      display: block;
+      color: var(--text);
+    }
+
+    .chips {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 0.4rem;
+      margin-bottom: 0.9rem;
+    }
+
+    .chip {
+      padding: 0.36rem 0.72rem;
+      border-radius: 999px;
+      border: 1px solid var(--border);
+      background: var(--surface-2);
+      color: var(--text-muted);
+      font-weight: 700;
+      font-size: clamp(0.74rem, 2.2vw, 0.82rem);
+      cursor: pointer;
+      transition: all 0.2s;
+    }
+
+    .chip.active {
+      background: var(--primary);
+      color: #ffffff;
+      border-color: var(--primary);
+      box-shadow: 0 4px 10px rgba(15, 118, 110, 0.25);
+    }
+
+    .sub-topics-box {
+      display: none;
+      background: var(--surface-2);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 0.65rem 0.8rem;
+      margin-bottom: 1rem;
+    }
+
+    .sub-topics-title {
+      font-size: 0.78rem;
+      font-weight: 800;
+      color: var(--primary);
+      margin-bottom: 0.4rem;
+      display: block;
+    }
+
+    .sub-chips {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 0.35rem;
+    }
+
+    .sub-chip {
+      padding: 0.25rem 0.65rem;
+      border-radius: 8px;
+      border: 1px solid var(--border);
+      background: var(--surface);
+      color: var(--text);
+      font-weight: 700;
+      font-size: 0.75rem;
+      cursor: pointer;
+      transition: all 0.15s;
+    }
+
+    .sub-chip.active {
+      background: var(--accent);
+      color: #ffffff;
+      border-color: var(--accent);
+    }
+
+    textarea {
+      width: 100%;
+      min-height: 92px;
+      padding: 0.85rem;
+      border-radius: 14px;
+      border: 1.5px solid var(--border);
+      background: var(--surface-2);
+      color: var(--text);
+      font-size: clamp(0.9rem, 2.7vw, 0.98rem);
+      line-height: 1.65;
+      resize: vertical;
+      outline: none;
+      transition: border-color 0.2s;
+    }
+
+    textarea:focus {
+      border-color: var(--primary);
+    }
+
+    .media-actions-row {
+      margin-top: 0.75rem;
+      display: grid;
+      grid-template-columns: minmax(0, 1fr) auto;
+      gap: 0.65rem;
+      align-items: stretch;
+    }
+
+    @media (max-width: 640px) {
+      .media-actions-row {
+        grid-template-columns: minmax(0, 1fr);
+      }
+    }
+
+    .image-dropzone {
+      border: 2px dashed var(--primary);
+      border-radius: 14px;
+      padding: 0.8rem;
+      text-align: center;
+      background: var(--surface-2);
+      cursor: pointer;
+      transition: all 0.2s;
+      display: flex;
+      flex-direction: column;
+      justify-content: center;
+    }
+
+    .image-dropzone:hover {
+      background: var(--primary-soft);
+    }
+
+    .image-dropzone p {
+      font-size: 0.85rem;
+      color: var(--text);
+      font-weight: 800;
+    }
+
+    .image-dropzone span {
+      display: block;
+      font-size: 0.75rem;
+      color: var(--text-muted);
+      margin-top: 0.2rem;
+    }
+
+    .btn-camera-sheet {
+      background: linear-gradient(135deg, #0284c7, #0369a1);
+      color: #ffffff;
+      border: none;
+      border-radius: 14px;
+      padding: 0.8rem 1.05rem;
+      font-size: 0.86rem;
+      font-weight: 800;
+      cursor: pointer;
+      display: inline-flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      gap: 0.25rem;
+      box-shadow: 0 6px 14px rgba(2, 132, 199, 0.28);
+      transition: transform 0.15s ease, box-shadow 0.2s ease;
+      min-width: 155px;
+    }
+
+    .btn-camera-sheet:hover {
+      transform: translateY(-1px);
+      box-shadow: 0 8px 18px rgba(2, 132, 199, 0.4);
+    }
+
+    .btn-camera-sheet small {
+      font-size: 0.72rem;
+      font-weight: 700;
+      opacity: 0.92;
+    }
+
+    .camera-modal {
+      display: none;
+      position: fixed;
+      inset: 0;
+      z-index: 220;
+      background: rgba(2, 6, 23, 0.86);
+      backdrop-filter: blur(5px);
+      align-items: center;
+      justify-content: center;
+      padding: 1rem;
+    }
+
+    .camera-modal.open {
+      display: flex;
+    }
+
+    .camera-box {
+      width: 100%;
+      max-width: 640px;
+      background: var(--surface);
+      border: 1.5px solid var(--border);
+      border-radius: 20px;
+      padding: 1.15rem;
+      box-shadow: 0 24px 48px rgba(0, 0, 0, 0.55);
+      display: flex;
+      flex-direction: column;
+      gap: 0.85rem;
+    }
+
+    .camera-top {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 0.5rem;
+    }
+
+    .camera-top h3 {
+      font-size: 1rem;
+      font-weight: 900;
+      color: var(--primary);
+    }
+
+    .camera-viewport {
+      position: relative;
+      width: 100%;
+      aspect-ratio: 4 / 3;
+      background: #090d16;
+      border-radius: 14px;
+      overflow: hidden;
+      border: 1.5px solid var(--border);
+    }
+
+    .camera-viewport video {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      display: block;
+    }
+
+    .sheet-guide-frame {
+      position: absolute;
+      inset: 7%;
+      border: 2px dashed rgba(52, 211, 153, 0.9);
+      border-radius: 10px;
+      pointer-events: none;
+      box-shadow: inset 0 0 0 999px rgba(2, 6, 23, 0.25);
+    }
+
+    .sheet-guide-label {
+      position: absolute;
+      top: 8px;
+      right: 10px;
+      background: rgba(15, 23, 42, 0.8);
+      color: #6ee7b7;
+      font-size: 0.74rem;
+      font-weight: 800;
+      padding: 2px 8px;
+      border-radius: 999px;
+      pointer-events: none;
+    }
+
+    .camera-controls {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      flex-wrap: wrap;
+      gap: 0.6rem;
+    }
+
+    .btn-capture-sheet {
+      background: linear-gradient(135deg, #10b981, #059669);
+      color: #ffffff;
+      border: none;
+      padding: 0.65rem 1.35rem;
+      border-radius: 12px;
+      font-size: 0.95rem;
+      font-weight: 900;
+      cursor: pointer;
+      box-shadow: 0 6px 16px rgba(16, 185, 129, 0.35);
+    }
+
+    .camera-note {
+      font-size: 0.78rem;
+      color: var(--text-muted);
+      font-weight: 700;
+    }
+
+    .gallery-toolbar {
+      display: none;
+      margin-top: 0.75rem;
+      align-items: center;
+      justify-content: space-between;
+      flex-wrap: wrap;
+      gap: 0.5rem;
+      background: var(--surface-2);
+      padding: 0.55rem 0.8rem;
+      border-radius: 10px;
+      border: 1px solid var(--border);
+    }
+
+    .gallery-count {
+      font-size: 0.84rem;
+      font-weight: 800;
+      color: var(--primary);
+    }
+
+    .images-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(96px, 1fr));
+      gap: 0.65rem;
+      margin-top: 0.7rem;
+      max-height: 290px;
+      overflow-y: auto;
+      padding: 0.25rem;
+    }
+
+    .thumb-card {
+      position: relative;
+      border-radius: 10px;
+      overflow: hidden;
+      border: 1.5px solid var(--border);
+      background: #0f172a;
+      aspect-ratio: 4 / 3;
+    }
+
+    .thumb-card img {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      display: block;
+    }
+
+    .thumb-badge {
+      position: absolute;
+      bottom: 4px;
+      right: 4px;
+      background: rgba(15, 23, 42, 0.82);
+      color: #fff;
+      font-size: 0.7rem;
+      font-weight: 800;
+      padding: 1px 6px;
+      border-radius: 6px;
+    }
+
+    .thumb-del {
+      position: absolute;
+      top: 4px;
+      left: 4px;
+      background: rgba(239, 68, 68, 0.92);
+      color: #fff;
+      border: none;
+      width: 22px;
+      height: 22px;
+      border-radius: 50%;
+      font-size: 0.72rem;
+      font-weight: 900;
+      cursor: pointer;
+      line-height: 1;
+    }
+
+    .controls-row {
+      margin-top: 1rem;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      flex-wrap: wrap;
+      gap: 0.75rem;
+    }
+
+    .mode-toggle {
+      display: inline-flex;
+      flex-wrap: wrap;
+      background: var(--surface-2);
+      padding: 4px;
+      border-radius: 12px;
+      border: 1px solid var(--border);
+    }
+
+    .mode-btn {
+      padding: 0.42rem 0.78rem;
+      border-radius: 9px;
+      border: none;
+      background: transparent;
+      color: var(--text-muted);
+      font-weight: 700;
+      font-size: 0.8rem;
+      cursor: pointer;
+    }
+
+    .mode-btn.active {
+      background: var(--surface);
+      color: var(--primary);
+      box-shadow: 0 2px 6px rgba(0, 0, 0, 0.06);
+    }
+
+    .btn-solve {
+      background: linear-gradient(135deg, var(--primary), #0d9488);
+      color: #fff;
+      border: none;
+      padding: 0.72rem 1.45rem;
+      border-radius: 12px;
+      font-size: clamp(0.9rem, 2.7vw, 0.98rem);
+      font-weight: 800;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 0.45rem;
+      box-shadow: 0 6px 16px rgba(15, 118, 110, 0.3);
+      transition: transform 0.15s;
+    }
+
+    @media (max-width: 560px) {
+      .btn-solve {
+        width: 100%;
+      }
+    }
+
+    .btn-solve:hover {
+      transform: translateY(-1px);
+    }
+
+    .btn-solve:disabled {
+      opacity: 0.6;
+      cursor: not-allowed;
+    }
+
+    .samples-row {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 0.45rem;
+      align-items: center;
+      margin-top: 0.85rem;
+      padding-top: 0.8rem;
+      border-top: 1px solid var(--border);
+    }
+
+    .sample-pill {
+      font-size: 0.76rem;
+      background: var(--surface-2);
+      border: 1px solid var(--border);
+      color: var(--text);
+      padding: 0.3rem 0.68rem;
+      border-radius: 8px;
+      cursor: pointer;
+      font-weight: 600;
+    }
+
+    .sample-pill:hover {
+      border-color: var(--primary);
+      color: var(--primary);
+    }
+
+    .result-panel {
+      position: relative;
+      border: 2px solid var(--border);
+      transition: border-color 0.3s ease, box-shadow 0.3s ease;
+    }
+
+    .result-panel.answer-ready {
+      border-color: #10b981;
+      animation: answerGlowBorder 1.4s ease-in-out infinite alternate;
+    }
+
+    @keyframes answerGlowBorder {
+      0% {
+        border-color: #10b981;
+        box-shadow: 0 0 12px rgba(16, 185, 129, 0.45), 0 0 24px rgba(20, 184, 166, 0.25);
+      }
+      100% {
+        border-color: #34d399;
+        box-shadow: 0 0 20px rgba(16, 185, 129, 0.85), 0 0 38px rgba(52, 211, 153, 0.45);
+      }
+    }
+
+    .ready-badge {
+      display: none;
+      background: linear-gradient(135deg, #10b981, #059669);
+      color: #ffffff;
+      font-size: 0.78rem;
+      font-weight: 800;
+      padding: 0.22rem 0.7rem;
+      border-radius: 999px;
+      box-shadow: 0 0 12px rgba(16, 185, 129, 0.65);
+    }
+
+    .result-panel.answer-ready .ready-badge {
+      display: inline-block;
+    }
+
+    .subject-tag-badge {
+      background: var(--primary-soft);
+      color: var(--primary);
+      font-size: 0.76rem;
+      font-weight: 800;
+      padding: 0.2rem 0.65rem;
+      border-radius: 999px;
+      border: 1px solid var(--primary);
+    }
+
+    .result-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 0.5rem;
+      margin-bottom: 0.85rem;
+      padding-bottom: 0.65rem;
+      border-bottom: 1px solid var(--border);
+    }
+
+    .result-title-wrap {
+      display: flex;
+      align-items: center;
+      gap: 0.5rem;
+      flex-wrap: wrap;
+    }
+
+    .result-header h3 {
+      font-size: clamp(0.95rem, 2.8vw, 1.08rem);
+      font-weight: 800;
+      color: var(--primary);
+    }
+
+    .answer-placeholder {
+      text-align: center;
+      padding: 2.2rem 1rem;
+      color: var(--text-muted);
+      font-size: 0.92rem;
+      font-weight: 700;
+      border: 1.5px dashed var(--border);
+      border-radius: 14px;
+      background: var(--surface-2);
+    }
+
+    .answer-body {
+      display: none;
+      font-size: clamp(0.9rem, 2.7vw, 0.98rem);
+      line-height: 1.85;
+      white-space: pre-wrap;
+      overflow-wrap: anywhere;
+      color: var(--text);
+      max-height: 65dvh;
+      overflow-y: auto;
+      padding-left: 0.25rem;
+    }
+
+    .loader {
+      display: none;
+      text-align: center;
+      padding: 1.5rem 1rem;
+      font-weight: 800;
+      color: var(--primary);
+      background: var(--surface-2);
+      border-radius: 14px;
+      border: 1px dashed var(--primary);
+    }
+
+    .history-list {
+      display: flex;
+      flex-direction: column;
+      gap: 0.65rem;
+    }
+
+    .history-item {
+      background: var(--surface-2);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 0.8rem 1rem;
+      cursor: pointer;
+      transition: border-color 0.2s;
+    }
+
+    .history-item:hover {
+      border-color: var(--primary);
+    }
+
+    .history-meta {
+      display: flex;
+      justify-content: space-between;
+      font-size: 0.78rem;
+      color: var(--primary);
+      font-weight: 800;
+      margin-bottom: 0.25rem;
+    }
+
+    .history-q {
+      font-size: 0.88rem;
+      color: var(--text);
+      display: -webkit-box;
+      -webkit-line-clamp: 2;
+      -webkit-box-orient: vertical;
+      overflow: hidden;
+    }
+
+    /* Side Community Chat Drawer & Floating Button */
+    .chat-fab {
+      position: fixed;
+      bottom: 1.25rem;
+      left: 1.25rem;
+      z-index: 120;
+      background: linear-gradient(135deg, var(--primary), #0d9488);
+      color: #ffffff;
+      border: 1.5px solid rgba(255, 255, 255, 0.3);
+      border-radius: 999px;
+      padding: 0.65rem 1.1rem;
+      font-size: 0.9rem;
+      font-weight: 900;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      gap: 0.45rem;
+      box-shadow: 0 10px 25px rgba(15, 118, 110, 0.4);
+      transition: transform 0.2s ease, box-shadow 0.2s ease;
+    }
+
+    .chat-fab:hover {
+      transform: translateY(-2px);
+      box-shadow: 0 14px 30px rgba(15, 118, 110, 0.55);
+    }
+
+    .chat-unread-badge {
+      display: none;
+      background: #ef4444;
+      color: #fff;
+      font-size: 0.72rem;
+      font-weight: 900;
+      padding: 1px 7px;
+      border-radius: 999px;
+      border: 1px solid #fff;
+    }
+
+    .chat-drawer {
+      position: fixed;
+      top: 0;
+      left: 0;
+      bottom: 0;
+      width: min(370px, 92vw);
+      z-index: 160;
+      background: var(--surface);
+      border-right: 1.5px solid var(--border);
+      box-shadow: 12px 0 36px rgba(0, 0, 0, 0.25);
+      display: flex;
+      flex-direction: column;
+      transform: translateX(-105%);
+      transition: transform 0.28s cubic-bezier(0.22, 1, 0.36, 1);
+    }
+
+    .chat-drawer.open {
+      transform: translateX(0);
+    }
+
+    .chat-header {
+      padding: 0.9rem 1rem;
+      background: linear-gradient(135deg, var(--primary), #0d9488);
+      color: #ffffff;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 0.5rem;
+    }
+
+    .chat-header-info h3 {
+      font-size: 0.98rem;
+      font-weight: 900;
+      line-height: 1.25;
+    }
+
+    .chat-header-info span {
+      display: block;
+      font-size: 0.74rem;
+      opacity: 0.92;
+      font-weight: 700;
+    }
+
+    .chat-close-btn {
+      background: rgba(255, 255, 255, 0.18);
+      color: #ffffff;
+      border: 1px solid rgba(255, 255, 255, 0.3);
+      border-radius: 10px;
+      padding: 0.32rem 0.65rem;
+      font-size: 0.85rem;
+      font-weight: 800;
+      cursor: pointer;
+    }
+
+    .chat-online-bar {
+      padding: 0.45rem 0.85rem;
+      background: var(--surface-2);
+      border-bottom: 1px solid var(--border);
+      font-size: 0.76rem;
+      font-weight: 800;
+      color: var(--primary);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 0.5rem;
+    }
+
+
+    .chat-clear-req-box {
+      display: none;
+      margin: 0.5rem 0.75rem 0;
+      padding: 0.65rem 0.8rem;
+      border-radius: 12px;
+      background: rgba(245, 158, 11, 0.14);
+      border: 1.5px solid #f59e0b;
+      color: var(--text);
+      font-size: 0.8rem;
+      font-weight: 800;
+      line-height: 1.5;
+    }
+
+    .chat-clear-req-actions {
+      display: flex;
+      gap: 0.45rem;
+      margin-top: 0.5rem;
+      flex-wrap: wrap;
+    }
+
+    .chat-approve-btn {
+      background: #059669;
+      color: #ffffff;
+      border: none;
+      border-radius: 8px;
+      padding: 0.3rem 0.75rem;
+      font-size: 0.76rem;
+      font-weight: 900;
+      cursor: pointer;
+    }
+
+    .chat-reject-btn {
+      background: #dc2626;
+      color: #ffffff;
+      border: none;
+      border-radius: 8px;
+      padding: 0.3rem 0.75rem;
+      font-size: 0.76rem;
+      font-weight: 900;
+      cursor: pointer;
+    }
+
+    .chat-messages {
+      flex: 1;
+      overflow-y: auto;
+      padding: 0.85rem;
+      display: flex;
+      flex-direction: column;
+      gap: 0.6rem;
+      background: var(--bg);
+    }
+
+    .chat-empty {
+      text-align: center;
+      color: var(--text-muted);
+      font-size: 0.82rem;
+      font-weight: 700;
+      margin: auto 0;
+      padding: 1rem;
+    }
+
+    .chat-msg {
+      max-width: 84%;
+      padding: 0.55rem 0.8rem;
+      border-radius: 14px;
+      font-size: 0.86rem;
+      line-height: 1.55;
+      word-break: break-word;
+      display: flex;
+      flex-direction: column;
+      gap: 0.2rem;
+      box-shadow: 0 2px 6px rgba(0, 0, 0, 0.05);
+    }
+
+    .chat-msg.other {
+      align-self: flex-start;
+      background: var(--surface);
+      border: 1px solid var(--border);
+      color: var(--text);
+      border-bottom-right-radius: 4px;
+    }
+
+    .chat-msg.mine {
+      align-self: flex-end;
+      background: var(--primary);
+      color: #ffffff;
+      border-bottom-left-radius: 4px;
+    }
+
+    .chat-msg-meta {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 0.65rem;
+      font-size: 0.7rem;
+      font-weight: 800;
+      opacity: 0.85;
+    }
+
+    .chat-msg.other .chat-msg-sender {
+      color: var(--primary);
+      direction: ltr;
+    }
+
+    .chat-msg.mine .chat-msg-sender {
+      color: #ccfbf1;
+      direction: ltr;
+    }
+
+    .chat-input-form {
+      padding: 0.65rem;
+      background: var(--surface);
+      border-top: 1px solid var(--border);
+      display: flex;
+      gap: 0.45rem;
+      align-items: center;
+    }
+
+    .chat-input-form input {
+      flex: 1;
+      min-width: 0;
+      padding: 0.58rem 0.8rem;
+      border-radius: 12px;
+      border: 1.5px solid var(--border);
+      background: var(--surface-2);
+      color: var(--text);
+      font-size: 0.86rem;
+      font-weight: 700;
+      outline: none;
+    }
+
+    .chat-input-form input:focus {
+      border-color: var(--primary);
+    }
+
+
+    .chat-clear-btn {
+      background: rgba(239, 68, 68, 0.14);
+      color: #dc2626;
+      border: 1px solid rgba(239, 68, 68, 0.4);
+      border-radius: 8px;
+      padding: 0.18rem 0.55rem;
+      font-size: 0.72rem;
+      font-weight: 800;
+      cursor: pointer;
+    }
+
+    body.dark .chat-clear-btn {
+      color: #fca5a5;
+    }
+
+    .chat-msg-top-right {
+      display: inline-flex;
+      align-items: center;
+      gap: 0.4rem;
+    }
+
+    .chat-del-btn {
+      background: transparent;
+      border: none;
+      color: inherit;
+      opacity: 0.75;
+      font-size: 0.72rem;
+      font-weight: 900;
+      cursor: pointer;
+      padding: 0 2px;
+      line-height: 1;
+    }
+
+    .chat-del-btn:hover {
+      opacity: 1;
+    }
+
+    .chat-send-btn {
+      background: var(--primary);
+      color: #ffffff;
+      border: none;
+      border-radius: 12px;
+      padding: 0.58rem 0.9rem;
+      font-size: 0.85rem;
+      font-weight: 800;
+      cursor: pointer;
+      white-space: nowrap;
+    }
+
+
+    /* User Profile Modal & Shared Sync Support */
+    .profile-modal {
+      display: none;
+      position: fixed;
+      inset: 0;
+      z-index: 230;
+      background: rgba(2, 6, 23, 0.82);
+      backdrop-filter: blur(6px);
+      align-items: center;
+      justify-content: center;
+      padding: 1rem;
+    }
+
+    .profile-modal.open {
+      display: flex;
+    }
+
+    .profile-box {
+      width: 100%;
+      max-width: 430px;
+      background: var(--surface);
+      border: 1.5px solid var(--border);
+      border-radius: 20px;
+      padding: 1.25rem;
+      box-shadow: 0 24px 48px rgba(0, 0, 0, 0.5);
+      display: flex;
+      flex-direction: column;
+      gap: 0.85rem;
+    }
+
+    .profile-top {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 0.5rem;
+    }
+
+    .profile-top h3 {
+      font-size: 1rem;
+      font-weight: 900;
+      color: var(--primary);
+    }
+
+    .profile-field {
+      display: flex;
+      flex-direction: column;
+      gap: 0.3rem;
+    }
+
+    .profile-field label {
+      font-size: 0.84rem;
+      font-weight: 800;
+      color: var(--text);
+    }
+
+    .profile-field input {
+      width: 100%;
+      padding: 0.62rem 0.85rem;
+      border-radius: 12px;
+      border: 1.5px solid var(--border);
+      background: var(--surface-2);
+      color: var(--text);
+      font-size: 0.9rem;
+      font-weight: 700;
+      outline: none;
+    }
+
+    .profile-field input:focus {
+      border-color: var(--primary);
+    }
+
+    .profile-hint {
+      font-size: 0.75rem;
+      color: var(--text-muted);
+      font-weight: 700;
+      line-height: 1.5;
+    }
+
+    .btn-save-profile {
+      width: 100%;
+      padding: 0.7rem 1rem;
+      border: none;
+      border-radius: 12px;
+      background: linear-gradient(135deg, var(--primary), #0d9488);
+      color: #ffffff;
+      font-size: 0.94rem;
+      font-weight: 900;
+      cursor: pointer;
+    }
+
+  </style>
+</head>
+<body>
+
+  <!-- Login Screen for 30 Pre-Registered Users Only -->
+  <div class="auth-gate" id="authGate" role="dialog" aria-modal="true" aria-labelledby="authTitle">
+    <form class="auth-card" id="loginForm" autocomplete="off">
+      <div class="auth-top-banner">خد الكود من الاس</div>
+      <div class="remaining-banner" id="remainingUsersBanner">متبقى 30 مستخدم</div>
+
+      <div class="auth-brand-row">
+        <div class="brand-logo">el ES</div>
+        <div>
+          <h2 id="authTitle">تسجيل الدخول — منصة el ES</h2>
+          <p id="authSubtitle">الدخول متاح لـ 30 مستخدماً مسجلين فقط</p>
+        </div>
+      </div>
+
+      <div class="auth-field">
+        <label for="loginUsername">اسم المستخدم</label>
+        <input type="text" id="loginUsername" placeholder="مثال: es_student01" required />
+      </div>
+
+      <div class="auth-field">
+        <label for="loginPassword">كلمة السر</label>
+        <input type="password" id="loginPassword" placeholder="أدخل كلمة السر الخاصة بك" required />
+      </div>
+
+      <div class="auth-error" id="authError">
+        اسم المستخدم أو كلمة السر غير صحيحة — هذا الحساب غير مسجل ضمن الـ 30 مستخدماً.
+      </div>
+
+      <button type="submit" class="btn-login">دخول إلى المنصة</button>
+
+      <div class="auth-footer-note">
+        لا يوجد تسجيل حسابات جديدة ذاتياً. إذا لم يكن معك اسم مستخدم وكلمة سر، تواصل مع «الأس» للحصول على الكود.
+      </div>
+    </form>
+  </div>
+
+  <div class="watermark-bg" id="watermarkBg" aria-hidden="true"></div>
+
+  <header>
+    <div class="brand">
+      <div class="brand-logo">el ES</div>
+      <div class="brand-text">
+        <h1>منصة el ES</h1>
+        <span>حل أسئلة جميع مواد الصف الأول الثانوي — المنهج المصري</span>
+      </div>
+    </div>
+
+    <div class="header-actions">
+      <span class="user-pill" id="activeUserBadge" style="display:none;"></span>
+
+      <a class="btn-send-es" id="whatsappBtn" href="https://wa.me/201284554576?text=%D9%87%D9%84%D8%A7" target="_blank" rel="noopener noreferrer">
+        <span class="eyes-wrapper" aria-hidden="true">
+          <span class="eye"><span class="pupil"></span></span>
+          <span class="eye"><span class="pupil"></span></span>
+        </span>
+        <span>ابعت للأس</span>
+      </a>
+
+      <button class="icon-btn" id="themeToggle" type="button">🌙 الوضع الليلي</button>
+      <button class="icon-btn" id="profileBtn" type="button" style="display:none;">✏️ تعديل الاسم والرقم</button>
+      <button class="icon-btn" id="logoutBtn" type="button" style="display:none;">🚪 خروج</button>
+    </div>
+  </header>
+
+  <main>
+    <section class="card api-bar">
+      <div class="api-bar-top">
+        <h2>🔑 مفتاح التشغيل الذكي (Gemini API Key)</h2>
+        <a class="api-link" href="https://aistudio.google.com/apikey" target="_blank" rel="noopener noreferrer">احصل على مفتاح مجاني من هنا ↗</a>
+      </div>
+      <div class="api-input-group">
+        <input type="password" id="apiKeyInput" placeholder="الصق مفتاح AIzaSy... هنا ليتم حفظه على جهازك" />
+        <button class="btn-save-key" id="saveKeyBtn" type="button">حفظ المفتاح</button>
+      </div>
+      <div class="api-status" id="apiStatus">الحالة: أدخل مفتاح Gemini API المجاني مرة واحدة ليتم حفظه وتشغيل الحل المنهجي الصحيح لجميع مواد أولى ثانوي.</div>
+    </section>
+
+    <div class="workspace-grid">
+      <!-- Input & Subject Selection Column -->
+      <section class="card">
+        <span class="section-label">1. اختر مادة الصف الأول الثانوي (المنهج المصري):</span>
+        <div class="chips" id="subjectChips">
+          <button type="button" class="chip active" data-subject="تحديد تلقائي للمادة">تحديد تلقائي للمادة</button>
+          <button type="button" class="chip" data-subject="اللغة العربية">اللغة العربية</button>
+          <button type="button" class="chip" data-subject="الرياضيات">الرياضيات</button>
+          <button type="button" class="chip" data-subject="الفيزياء">الفيزياء</button>
+          <button type="button" class="chip" data-subject="الكيمياء">الكيمياء</button>
+          <button type="button" class="chip" data-subject="الأحياء">الأحياء</button>
+          <button type="button" class="chip" data-subject="التاريخ">التاريخ</button>
+          <button type="button" class="chip" data-subject="الجغرافيا">الجغرافيا</button>
+          <button type="button" class="chip" data-subject="الفلسفة والمنطق">الفلسفة والمنطق</button>
+          <button type="button" class="chip" data-subject="اللغة الإنجليزية">اللغة الإنجليزية</button>
+          <button type="button" class="chip" data-subject="اللغة الثانية (فرنساوي / ألماني / إيطالي)">اللغة الثانية</button>
+        </div>
+
+        <div class="sub-topics-box" id="subTopicsBox">
+          <span class="sub-topics-title" id="subTopicsTitle">تخصص فرعي داخل المادة:</span>
+          <div class="sub-chips" id="subTopicsChips"></div>
+        </div>
+
+        <span class="section-label">2. اكتب السؤال أو ارفع / صوّر الورقة مباشرة:</span>
+        <textarea id="questionInput" placeholder="اكتب سؤالك في أي مادة من مواد أولى ثانوي هنا... أو ارفع صوراً متعددة أو صوّر الورقة بالكاميرا!"></textarea>
+
+        <input type="file" id="nativeCameraInput" accept="image/*" capture="environment" multiple hidden />
+        <input type="file" id="imageFileInput" accept="image/*" multiple hidden />
+
+        <div class="media-actions-row">
+          <div class="image-dropzone" id="dropzone">
+            <p>📸 رفع الصور (أكثر من 30 صورة) أو لصق (Ctrl + V)</p>
+            <span>اختر ملفات صور متعددة دفعة واحدة من جهازك</span>
+          </div>
+
+          <button type="button" class="btn-camera-sheet" id="openCameraBtn">
+            <span>📷 فتح الكاميرا (تصوير الورقة)</span>
+            <small>التقاط صفحة الأسئلة مباشرة</small>
+          </button>
+        </div>
+
+        <div class="gallery-toolbar" id="galleryToolbar">
+          <span class="gallery-count" id="galleryCount">عدد الصور المحددة: 0</span>
+          <button type="button" class="icon-btn" id="clearAllImgsBtn">🗑️ مسح كل الصور</button>
+        </div>
+
+        <div class="images-grid" id="imagesGrid"></div>
+
+        <div class="controls-row">
+          <div class="mode-toggle" id="modeToggle">
+            <button type="button" class="mode-btn active" data-mode="detailed">شرح منهجي واستبعاد</button>
+            <button type="button" class="mode-btn" data-mode="quick">إجابة سريعة ومباشرة</button>
+          </div>
+
+          <button type="button" class="btn-solve" id="solveBtn">✨ احل الأسئلة الآن</button>
+        </div>
+
+        <div class="samples-row">
+          <span style="font-size:0.76rem;font-weight:800;color:var(--text-muted);">أمثلة سريعة:</span>
+          <button type="button" class="sample-pill" data-subject="الفيزياء" data-sub="الكميات القياسية والمتجهة" data-q="إذا تحرك جسم مسافة 6 م شرقاً ثم 8 م شمالاً، فإن مقدار إزاحته يساوي: أ) 14 م  ب) 10 م  ج) 2 م  د) 48 م">فيزياء (الإزاحة)</button>
+          <button type="button" class="sample-pill" data-subject="الكيمياء" data-sub="المول والمعادلة الكيميائية" data-q="ما عدد مولات الماء الناتجة عن احتراق 2 مول من غاز الميثان CH4 احتراقاً تاماً في وفرة من الأكسجين؟">كيمياء (المول)</button>
+          <button type="button" class="sample-pill" data-subject="التاريخ" data-sub="حضارة مصر القديمة" data-q="بم تفسر: اهتمام المصري القديم بتحنيط جثث موتاه وتشييد الأهرامات؟">تاريخ (مصر القديمة)</button>
+          <button type="button" class="sample-pill" data-subject="الرياضيات" data-sub="الجبر وحساب المثلثات" data-q="إذا كان جذرا المعادلة س² - 5س + ك = 0 متساويين، فما قيمة ك؟">رياضيات (الجذور)</button>
+        </div>
+      </section>
+
+      <!-- Side-by-Side Answer Panel with Glowing Border on Arrival -->
+      <section class="card result-panel" id="resultCard">
+        <div class="result-header">
+          <div class="result-title-wrap">
+            <h3>✅ الإجابة المنهجية — منصة el ES</h3>
+            <span class="subject-tag-badge" id="activeSubjectBadge">تحديد تلقائي للمادة</span>
+            <span class="ready-badge" id="readyBadge">✨ تم ظهور الحل</span>
+          </div>
+          <button type="button" class="icon-btn" id="copyAnsBtn">📋 نسخ الإجابة</button>
+        </div>
+
+        <div class="loader" id="loader">⏳ جارٍ مراجعة المنهج وحل الأسئلة بدقة...</div>
+        <div class="answer-placeholder" id="answerPlaceholder">
+          الحل سيظهر هنا مباشرة بجانب عينيك فور الضغط على «احل الأسئلة الآن»، وسيضيء الإطار تلقائياً عند وصول الحل.
+        </div>
+        <div class="answer-body" id="answerBody"></div>
+      </section>
+    </div>
+
+    <section class="card" id="historyCard" style="display:none;">
+      <div class="result-header">
+        <h3>🕒 سجل الأسئلة المحلولة</h3>
+        <button type="button" class="icon-btn" id="clearHistoryBtn">🗑️ مسح السجل</button>
+      </div>
+      <div class="history-list" id="historyList"></div>
+    </section>
+  </main>
+
+
+  <!-- Side Community Chat Floating Button & Drawer -->
+  <button type="button" class="chat-fab" id="openChatBtn" aria-label="فتح شات الطلاب">
+    <span>💬 شات الطلاب</span>
+    <span class="chat-unread-badge" id="chatUnreadBadge">0</span>
+  </button>
+
+  <aside class="chat-drawer" id="chatDrawer" aria-label="شات طلاب منصة el ES">
+    <div class="chat-header">
+      <div class="chat-header-info">
+        <h3>💬 شات طلاب منصة el ES</h3>
+        <span>تواصل ومناقشة الأسئلة بين الـ 30 مستخدماً</span>
+      </div>
+      <button type="button" class="chat-close-btn" id="closeChatBtn">✕ إغلاق</button>
+    </div>
+
+    <div class="chat-online-bar">
+      <span id="chatCurrentUserLabel">🟢 متصل</span>
+      <div style="display:flex;align-items:center;gap:0.45rem;">
+        <span id="chatMsgCountLabel">0 رسالة</span>
+        <button type="button" class="chat-clear-btn" id="clearChatBtn" title="طلب مسح المحادثة">🗑️ طلب مسح الشات</button>
+      </div>
+    </div>
+
+    <div class="chat-clear-req-box" id="chatClearReqBox">
+      <div id="chatClearReqText"></div>
+      <div class="chat-clear-req-actions" id="chatClearReqActions">
+        <button type="button" class="chat-approve-btn" id="approveClearChatBtn">✅ موافقة على المسح</button>
+        <button type="button" class="chat-reject-btn" id="rejectClearChatBtn">✕ رفض</button>
+      </div>
+    </div>
+
+    <div class="chat-messages" id="chatMessagesBox">
+      <div class="chat-empty">لا توجد رسائل بعد. ابدأ المحادثة مع زملائك الآن!</div>
+    </div>
+
+    <form class="chat-input-form" id="chatForm" autocomplete="off">
+      <input type="text" id="chatInput" maxlength="400" placeholder="اكتب رسالتك لزملائك..." required />
+      <button type="submit" class="chat-send-btn">إرسال ➤</button>
+    </form>
+  </aside>
+
+
+  <!-- Edit Display Name & Phone Number Modal (Synced Across All Users) -->
+  <div class="profile-modal" id="profileModal" role="dialog" aria-modal="true" aria-labelledby="profileModalTitle">
+    <form class="profile-box" id="profileForm" autocomplete="off">
+      <div class="profile-top">
+        <h3 id="profileModalTitle">✏️ تعديل الاسم وتسجيل الرقم</h3>
+        <button type="button" class="icon-btn" id="closeProfileBtn">✕ إغلاق</button>
+      </div>
+
+      <div class="profile-field">
+        <label for="profileDisplayName">الاسم الظاهر لجميع المستخدمين</label>
+        <input type="text" id="profileDisplayName" maxlength="40" placeholder="اكتب اسمك الظاهر" required />
+      </div>
+
+      <div class="profile-field">
+        <label for="profilePhone">رقم الهاتف (اختياري / للتواصل)</label>
+        <input type="tel" id="profilePhone" maxlength="25" dir="ltr" style="text-align:left;" placeholder="مثال: 01012345678" />
+      </div>
+
+      <p class="profile-hint">
+        سيتم حفظ اسمك ورقمك وتحديث ظهورهما في الشات والشارة العلوية لباقي المستخدمين فوراً (عبر Firebase عند ربط الرابط، ومحلياً عبر التبويبات المفتوحة).
+      </p>
+
+      <button type="submit" class="btn-save-profile">💾 حفظ وتحديث للجميع</button>
+    </form>
+  </div>
+
+  <!-- Camera Sheet Capture Modal -->
+  <div class="camera-modal" id="cameraModal" role="dialog" aria-modal="true" aria-labelledby="cameraModalTitle">
+    <div class="camera-box">
+      <div class="camera-top">
+        <h3 id="cameraModalTitle">📷 تصوير ورقة الأسئلة بالكاميرا</h3>
+        <button type="button" class="icon-btn" id="closeCameraBtn">✕ إغلاق</button>
+      </div>
+
+      <div class="camera-viewport">
+        <video id="cameraVideo" autoplay playsinline muted></video>
+        <div class="sheet-guide-frame"></div>
+        <span class="sheet-guide-label">اضبط الورقة داخل الإطار بوضوح</span>
+      </div>
+
+      <div class="camera-controls">
+        <span class="camera-note" id="cameraStatusText">ثبّت الورقة في إضاءة جيدة ثم اضغط «التقاط الورقة».</span>
+        <div style="display:flex;gap:0.5rem;flex-wrap:wrap;">
+          <button type="button" class="icon-btn" id="switchCameraBtn">🔄 تبديل الكاميرا</button>
+          <button type="button" class="btn-capture-sheet" id="captureSheetBtn">📸 التقاط الورقة</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    (function () {
+      const MAX_IMAGES = 100;
+      const INITIAL_REMAINING_SEATS = 30;
+      const memoryStore = {};
+
+      // Strictly 30 pre-registered accounts; no self-registration allowed.
+      const REGISTERED_USERS = {
+        "es_student01": "ES@101",
+        "es_student02": "ES@102",
+        "es_student03": "ES@103",
+        "es_student04": "ES@104",
+        "es_student05": "ES@105",
+        "es_student06": "ES@106",
+        "es_student07": "ES@107",
+        "es_student08": "ES@108",
+        "es_student09": "ES@109",
+        "es_student10": "ES@110",
+        "es_student11": "ES@111",
+        "es_student12": "ES@112",
+        "es_student13": "ES@113",
+        "es_student14": "ES@114",
+        "es_student15": "ES@115",
+        "es_student16": "ES@116",
+        "es_student17": "ES@117",
+        "es_student18": "ES@118",
+        "es_student19": "ES@119",
+        "es_student20": "ES@120",
+        "es_student21": "ES@121",
+        "es_student22": "ES@122",
+        "es_student23": "ES@123",
+        "es_student24": "ES@124",
+        "es_student25": "ES@125",
+        "es_student26": "ES@126",
+        "es_student27": "ES@127",
+        "es_student28": "ES@128",
+        "es_student29": "ES@129",
+        "es_student30": "ES@130"
+      };
+
+      const SUBJECT_SUBTOPICS = {
+        "اللغة العربية": ["عام / شامل", "النحو", "البلاغة", "الأدب", "النصوص المتحررة", "القراءة المتحررة", "قصة عنترة"],
+        "الرياضيات": ["عام / شامل", "الجبر", "حساب المثلثات", "الهندسة التحليلية"],
+        "الفيزياء": ["عام / شامل", "القياس والكميات", "الحركة الخطية", "القوانين والحسابات"],
+        "الكيمياء": ["عام / شامل", "الذرة والجدول الدوري", "المول والمعادلة الكيميائية", "المحاليل والأحماض والقواعد"],
+        "الأحياء": ["عام / شامل", "التركيب الكيميائي للكائنات", "الخلية والأنسجة", "الوراثة"],
+        "التاريخ": ["عام / شامل", "حضارة مصر القديمة", "حضارات العراق وفينيقيا واليونان"],
+        "الجغرافيا": ["عام / شامل", "موقع مصر وأهميته", "تضاريس ومناخ مصر"],
+        "الفلسفة والمنطق": ["عام / شامل", "التفكير الفلسفي", "مبادئ التفكير المنطقي"],
+        "اللغة الإنجليزية": ["Grammar", "Vocabulary", "Reading & Comprehension", "Translation"],
+        "اللغة الثانية (فرنساوي / ألماني / إيطالي)": ["عام / شامل", "قواعد ومواقف", "فهم المقروء"]
+      };
+
+      function storageGet(key) {
+        try {
+          return window.localStorage.getItem(key);
+        } catch (e) {
+          return Object.prototype.hasOwnProperty.call(memoryStore, key) ? memoryStore[key] : null;
+        }
+      }
+      function storageSet(key, val) {
+        try {
+          window.localStorage.setItem(key, val);
+        } catch (e) {
+          memoryStore[key] = val;
+        }
+      }
+      function storageRemove(key) {
+        try {
+          window.localStorage.removeItem(key);
+        } catch (e) {
+          delete memoryStore[key];
+        }
+      }
+
+      // Device binding: each account can be bound to only one device (local browser/device)
+      function getOrCreateCurrentDeviceId() {
+        let devId = storageGet('eles_device_id');
+        if (!devId) {
+          devId = 'dev_' + Math.random().toString(36).slice(2, 10) + '_' + Date.now().toString(36);
+          storageSet('eles_device_id', devId);
+        }
+        return devId;
+      }
+
+      const CURRENT_DEVICE_ID = getOrCreateCurrentDeviceId();
+
+      function getDeviceBindingsMap() {
+        try {
+          const parsed = JSON.parse(storageGet('eles_user_device_bindings') || '{}');
+          return parsed && typeof parsed === 'object' ? parsed : {};
+        } catch (e) {
+          return {};
+        }
+      }
+
+      function saveDeviceBindingsMap(map) {
+        storageSet('eles_user_device_bindings', JSON.stringify(map));
+      }
+
+      function bindUserToCurrentDevice(username) {
+        const map = getDeviceBindingsMap();
+        if (!map[username]) {
+          map[username] = CURRENT_DEVICE_ID;
+          saveDeviceBindingsMap(map);
+        }
+      }
+
+      function isUserAllowedOnCurrentDevice(username) {
+        if (!username || !Object.prototype.hasOwnProperty.call(REGISTERED_USERS, username)) {
+          return false;
+        }
+        const map = getDeviceBindingsMap();
+        if (!map[username]) {
+          return true;
+        }
+        return map[username] === CURRENT_DEVICE_ID;
+      }
+
+      // Remaining counter shown on login screen starting at 20 and decrementing after each login
+      const remainingUsersBanner = document.getElementById('remainingUsersBanner');
+
+      function getRecordedLogins() {
+        try {
+          const parsed = JSON.parse(storageGet('eles_recorded_login_users') || '[]');
+          return Array.isArray(parsed) ? parsed : [];
+        } catch (e) {
+          return [];
+        }
+      }
+
+      function recordSuccessfulLogin(username) {
+        const list = getRecordedLogins();
+        if (list.indexOf(username) === -1) {
+          list.push(username);
+          storageSet('eles_recorded_login_users', JSON.stringify(list));
+        }
+      }
+
+      function updateRemainingCounterDisplay() {
+        if (!remainingUsersBanner) return;
+        const usedCount = getRecordedLogins().length;
+        const remaining = Math.max(0, INITIAL_REMAINING_SEATS - usedCount);
+        remainingUsersBanner.textContent = `متبقى ${remaining} مستخدم`;
+      }
+
+      updateRemainingCounterDisplay();
+
+      // Auth Gate Management
+      const authGate = document.getElementById('authGate');
+      const loginForm = document.getElementById('loginForm');
+      const loginUsername = document.getElementById('loginUsername');
+      const loginPassword = document.getElementById('loginPassword');
+      const authError = document.getElementById('authError');
+      const activeUserBadge = document.getElementById('activeUserBadge');
+      const logoutBtn = document.getElementById('logoutBtn');
+
+      function applyAuthState(username) {
+        updateRemainingCounterDisplay();
+        const isValid = Boolean(
+          username &&
+          Object.prototype.hasOwnProperty.call(REGISTERED_USERS, username) &&
+          isUserAllowedOnCurrentDevice(username)
+        );
+        if (isValid) {
+          if (authGate) authGate.classList.remove('open');
+          document.body.classList.remove('locked-auth');
+          if (activeUserBadge) {
+            activeUserBadge.textContent = `👤 ${username}`;
+            activeUserBadge.style.display = 'inline-flex';
+          }
+          if (logoutBtn) logoutBtn.style.display = 'inline-flex';
+        } else {
+          if (authGate) authGate.classList.add('open');
+          document.body.classList.add('locked-auth');
+          if (activeUserBadge) activeUserBadge.style.display = 'none';
+          if (logoutBtn) logoutBtn.style.display = 'none';
+        }
+      }
+
+      const savedSessionUser = storageGet('eles_logged_user') || '';
+      if (savedSessionUser && !isUserAllowedOnCurrentDevice(savedSessionUser)) {
+        storageRemove('eles_logged_user');
+        applyAuthState('');
+      } else {
+        applyAuthState(savedSessionUser);
+      }
+
+      if (loginForm) {
+        loginForm.addEventListener('submit', async function (e) {
+          e.preventDefault();
+          const u = (loginUsername && loginUsername.value ? loginUsername.value : '').trim();
+          const p = (loginPassword && loginPassword.value ? loginPassword.value : '');
+
+          if (Object.prototype.hasOwnProperty.call(REGISTERED_USERS, u) && REGISTERED_USERS[u] === p) {
+            if (FIREBASE_DB_URL) {
+              try {
+                const baseUrl = FIREBASE_DB_URL.replace(/\/+$/, '');
+                const checkRes = await fetch(`${baseUrl}/deviceBindings/${encodeURIComponent(u)}.json`);
+                if (checkRes.ok) {
+                  const remoteDevice = await checkRes.json();
+                  if (remoteDevice) {
+                    const map = getDeviceBindingsMap();
+                    map[u] = remoteDevice;
+                    saveDeviceBindingsMap(map);
+                  }
+                }
+              } catch (err) {}
+            }
+            if (!isUserAllowedOnCurrentDevice(u)) {
+              if (authError) {
+                authError.textContent = 'هذا الحساب مسجل ومرتبط بجهاز آخر بالفعل، ولا يُسمح بأكثر من جهاز واحد لكل مستخدم.';
+                authError.style.display = 'block';
+              }
+              return;
+            }
+            if (authError) authError.style.display = 'none';
+            bindUserToCurrentDevice(u);
+            recordSuccessfulLogin(u);
+            storageSet('eles_logged_user', u);
+            if (loginPassword) loginPassword.value = '';
+            applyAuthState(u);
+            if (typeof syncDeviceBindingToCloud === 'function') {
+              syncDeviceBindingToCloud(u, CURRENT_DEVICE_ID);
+            }
+          } else {
+            if (authError) {
+              authError.textContent = 'اسم المستخدم أو كلمة السر غير صحيحة — هذا الحساب غير مسجل ضمن الـ 30 مستخدماً.';
+              authError.style.display = 'block';
+            }
+          }
+        });
+      }
+
+      if (logoutBtn) {
+        logoutBtn.addEventListener('click', function () {
+          storageRemove('eles_logged_user');
+          if (loginUsername) loginUsername.value = '';
+          if (loginPassword) loginPassword.value = '';
+          if (authError) authError.style.display = 'none';
+          applyAuthState('');
+        });
+      }
+
+      function applyWatermark() {
+        const wmEl = document.getElementById('watermarkBg');
+        if (!wmEl) return;
+        const isDark = document.body.classList.contains('dark');
+        const fill = isDark ? 'rgba(20,184,166,0.07)' : 'rgba(15,118,110,0.065)';
+        const svg = `<svg xmlns="http://www.w3.org/2000/svg" width="260" height="170" viewBox="0 0 260 170"><text x="130" y="92" fill="${fill}" font-family="Cairo, Arial, sans-serif" font-size="22" font-weight="900" text-anchor="middle" transform="rotate(-20 130 92)">منصة el ES</text></svg>`;
+        wmEl.style.backgroundImage = `url("data:image/svg+xml;charset=utf-8,${encodeURIComponent(svg)}")`;
+        wmEl.style.backgroundRepeat = 'repeat';
+      }
+
+      const themeToggle = document.getElementById('themeToggle');
+      if (storageGet('eles_theme') === 'dark') {
+        document.body.classList.add('dark');
+        if (themeToggle) themeToggle.textContent = '☀️ الوضع النهاري';
+      }
+      applyWatermark();
+
+      if (themeToggle) {
+        themeToggle.addEventListener('click', function () {
+          document.body.classList.toggle('dark');
+          const isDark = document.body.classList.contains('dark');
+          storageSet('eles_theme', isDark ? 'dark' : 'light');
+          themeToggle.textContent = isDark ? '☀️ الوضع النهاري' : '🌙 الوضع الليلي';
+          applyWatermark();
+        });
+      }
+
+      const apiKeyInput = document.getElementById('apiKeyInput');
+      const saveKeyBtn = document.getElementById('saveKeyBtn');
+      const apiStatus = document.getElementById('apiStatus');
+
+      const savedKey = storageGet('eles_gemini_key') || '';
+      if (savedKey && apiKeyInput) {
+        apiKeyInput.value = savedKey;
+        if (apiStatus) {
+          apiStatus.textContent = '✅ المفتاح محفوظ وجاهز لحل جميع مواد الصف الأول الثانوي.';
+          apiStatus.style.color = 'var(--primary)';
+        }
+      }
+
+      if (saveKeyBtn && apiKeyInput) {
+        saveKeyBtn.addEventListener('click', function () {
+          const val = apiKeyInput.value.trim();
+          if (!val) {
+            alert('من فضلك أدخل مفتاح Gemini API أولاً.');
+            return;
+          }
+          storageSet('eles_gemini_key', val);
+          if (apiStatus) {
+            apiStatus.textContent = '✅ تم حفظ المفتاح بنجاح على جهازك!';
+            apiStatus.style.color = 'var(--primary)';
+          }
+        });
+      }
+
+      let selectedSubject = 'تحديد تلقائي للمادة';
+      let selectedSubTopic = '';
+
+      const subTopicsBox = document.getElementById('subTopicsBox');
+      const subTopicsTitle = document.getElementById('subTopicsTitle');
+      const subTopicsChips = document.getElementById('subTopicsChips');
+      const activeSubjectBadge = document.getElementById('activeSubjectBadge');
+
+      function updateSubjectBadge() {
+        if (!activeSubjectBadge) return;
+        activeSubjectBadge.textContent = selectedSubTopic
+          ? `${selectedSubject} — ${selectedSubTopic}`
+          : selectedSubject;
+      }
+
+      function renderSubTopics(subject, presetSub) {
+        if (!subTopicsBox || !subTopicsChips || !subTopicsTitle) return;
+        const list = SUBJECT_SUBTOPICS[subject];
+        if (!list || !list.length) {
+          subTopicsBox.style.display = 'none';
+          selectedSubTopic = '';
+          updateSubjectBadge();
+          return;
+        }
+        subTopicsBox.style.display = 'block';
+        subTopicsTitle.textContent = `اختر الفرع أو الدرس داخل (${subject}):`;
+        subTopicsChips.innerHTML = '';
+        selectedSubTopic = presetSub && list.indexOf(presetSub) !== -1 ? presetSub : list[0];
+
+        list.forEach(function (topic) {
+          const btn = document.createElement('button');
+          btn.type = 'button';
+          btn.className = 'sub-chip' + (topic === selectedSubTopic ? ' active' : '');
+          btn.textContent = topic;
+          btn.addEventListener('click', function () {
+            subTopicsChips.querySelectorAll('.sub-chip').forEach(function (b) {
+              b.classList.remove('active');
+            });
+            btn.classList.add('active');
+            selectedSubTopic = topic;
+            updateSubjectBadge();
+          });
+          subTopicsChips.appendChild(btn);
+        });
+        updateSubjectBadge();
+      }
+
+      function selectSubject(subject, presetSub) {
+        selectedSubject = subject || 'تحديد تلقائي للمادة';
+        document.querySelectorAll('#subjectChips .chip').forEach(function (c) {
+          c.classList.toggle('active', c.getAttribute('data-subject') === selectedSubject);
+        });
+        renderSubTopics(selectedSubject, presetSub);
+      }
+
+      document.querySelectorAll('#subjectChips .chip').forEach(function (chip) {
+        chip.addEventListener('click', function () {
+          selectSubject(chip.getAttribute('data-subject') || 'تحديد تلقائي للمادة', null);
+        });
+      });
+
+      let selectedMode = 'detailed';
+      document.querySelectorAll('#modeToggle .mode-btn').forEach(function (btn) {
+        btn.addEventListener('click', function () {
+          document.querySelectorAll('#modeToggle .mode-btn').forEach(function (b) {
+            b.classList.remove('active');
+          });
+          btn.classList.add('active');
+          selectedMode = btn.getAttribute('data-mode') || 'detailed';
+        });
+      });
+
+      const attachedImages = [];
+      const dropzone = document.getElementById('dropzone');
+      const imageFileInput = document.getElementById('imageFileInput');
+      const nativeCameraInput = document.getElementById('nativeCameraInput');
+      const galleryToolbar = document.getElementById('galleryToolbar');
+      const galleryCount = document.getElementById('galleryCount');
+      const clearAllImgsBtn = document.getElementById('clearAllImgsBtn');
+      const imagesGrid = document.getElementById('imagesGrid');
+
+      function renderImagesGrid() {
+        if (!imagesGrid || !galleryToolbar || !galleryCount) return;
+        imagesGrid.innerHTML = '';
+        if (!attachedImages.length) {
+          galleryToolbar.style.display = 'none';
+          return;
+        }
+        galleryToolbar.style.display = 'flex';
+        galleryCount.textContent = `عدد الصور المحددة: ${attachedImages.length} (الحد الأقصى ${MAX_IMAGES})`;
+
+        attachedImages.forEach(function (imgObj, idx) {
+          const card = document.createElement('div');
+          card.className = 'thumb-card';
+
+          const img = document.createElement('img');
+          img.src = imgObj.dataUrl;
+          img.alt = `صورة رقم ${idx + 1}`;
+
+          const badge = document.createElement('span');
+          badge.className = 'thumb-badge';
+          badge.textContent = `#${idx + 1}`;
+
+          const delBtn = document.createElement('button');
+          delBtn.type = 'button';
+          delBtn.className = 'thumb-del';
+          delBtn.textContent = '✕';
+          delBtn.title = 'حذف الصورة';
+          delBtn.addEventListener('click', function (ev) {
+            ev.stopPropagation();
+            attachedImages.splice(idx, 1);
+            renderImagesGrid();
+          });
+
+          card.appendChild(img);
+          card.appendChild(badge);
+          card.appendChild(delBtn);
+          imagesGrid.appendChild(card);
+        });
+      }
+
+      function addDataUrlImage(dataUrl, mimeType) {
+        if (!dataUrl) return;
+        if (attachedImages.length >= MAX_IMAGES) {
+          alert(`وصلت للحد الأقصى وهو ${MAX_IMAGES} صورة.`);
+          return;
+        }
+        const parts = String(dataUrl).split(',');
+        if (parts.length > 1) {
+          attachedImages.push({
+            base64: parts[1],
+            mimeType: mimeType || 'image/jpeg',
+            dataUrl: dataUrl
+          });
+          renderImagesGrid();
+        }
+      }
+
+      function addImageFiles(fileList) {
+        if (!fileList || !fileList.length) return;
+        const filesArr = Array.from(fileList).filter(function (f) {
+          return f && f.type && f.type.indexOf('image/') === 0;
+        });
+        if (!filesArr.length) return;
+
+        const remaining = MAX_IMAGES - attachedImages.length;
+        if (remaining <= 0) {
+          alert(`وصلت للحد الأقصى وهو ${MAX_IMAGES} صورة.`);
+          return;
+        }
+
+        const toAdd = filesArr.slice(0, remaining);
+        if (filesArr.length > remaining) {
+          alert(`تمت إضافة ${remaining} صورة فقط للوصول للحد الأقصى (${MAX_IMAGES} صورة).`);
+        }
+
+        let loadedCount = 0;
+        toAdd.forEach(function (file) {
+          const reader = new FileReader();
+          reader.onload = function (ev) {
+            const dataUrl = String(ev.target.result || '');
+            const parts = dataUrl.split(',');
+            if (parts.length > 1) {
+              attachedImages.push({
+                base64: parts[1],
+                mimeType: file.type || 'image/png',
+                dataUrl: dataUrl
+              });
+            }
+            loadedCount++;
+            if (loadedCount === toAdd.length) {
+              renderImagesGrid();
+            }
+          };
+          reader.readAsDataURL(file);
+        });
+      }
+
+      if (dropzone && imageFileInput) {
+        dropzone.addEventListener('click', function () {
+          imageFileInput.click();
+        });
+        imageFileInput.addEventListener('change', function (e) {
+          if (e.target.files && e.target.files.length) {
+            addImageFiles(e.target.files);
+            imageFileInput.value = '';
+          }
+        });
+      }
+
+      if (nativeCameraInput) {
+        nativeCameraInput.addEventListener('change', function (e) {
+          if (e.target.files && e.target.files.length) {
+            addImageFiles(e.target.files);
+            nativeCameraInput.value = '';
+          }
+        });
+      }
+
+      const openCameraBtn = document.getElementById('openCameraBtn');
+      const cameraModal = document.getElementById('cameraModal');
+      const closeCameraBtn = document.getElementById('closeCameraBtn');
+      const cameraVideo = document.getElementById('cameraVideo');
+      const captureSheetBtn = document.getElementById('captureSheetBtn');
+      const switchCameraBtn = document.getElementById('switchCameraBtn');
+      const cameraStatusText = document.getElementById('cameraStatusText');
+
+      let activeCameraStream = null;
+      let preferredFacingMode = 'environment';
+
+      function stopCameraStream() {
+        if (activeCameraStream) {
+          activeCameraStream.getTracks().forEach(function (track) {
+            track.stop();
+          });
+          activeCameraStream = null;
+        }
+        if (cameraVideo) {
+          cameraVideo.srcObject = null;
+        }
+      }
+
+      async function startLiveCamera(facingMode) {
+        stopCameraStream();
+        if (!navigator.mediaDevices || !navigator.mediaDevices.getUserMedia) {
+          if (nativeCameraInput) {
+            nativeCameraInput.click();
+          } else {
+            alert('الكاميرا غير مدعومة في هذا المتصفح، يمكنك رفع صورة الورقة مباشرة.');
+          }
+          return;
+        }
+
+        try {
+          const stream = await navigator.mediaDevices.getUserMedia({
+            video: {
+              facingMode: { ideal: facingMode || 'environment' },
+              width: { ideal: 1920 },
+              height: { ideal: 1080 }
+            },
+            audio: false
+          });
+          activeCameraStream = stream;
+          if (cameraVideo) {
+            cameraVideo.srcObject = stream;
+          }
+          if (cameraStatusText) {
+            cameraStatusText.textContent = 'الكاميرا جاهزة — اضبط الورقة داخل الإطار واضغط «التقاط الورقة».';
+          }
+        } catch (err) {
+          closeCameraModal();
+          if (nativeCameraInput) {
+            nativeCameraInput.click();
+          } else {
+            alert('تعذر فتح الكاميرا مباشرة: ' + err.message);
+          }
+        }
+      }
+
+      function openCameraModal() {
+        if (!cameraModal) return;
+        cameraModal.classList.add('open');
+        startLiveCamera(preferredFacingMode);
+      }
+
+      function closeCameraModal() {
+        if (cameraModal) {
+          cameraModal.classList.remove('open');
+        }
+        stopCameraStream();
+      }
+
+      if (openCameraBtn) {
+        openCameraBtn.addEventListener('click', openCameraModal);
+      }
+
+      if (closeCameraBtn) {
+        closeCameraBtn.addEventListener('click', closeCameraModal);
+      }
+
+      if (cameraModal) {
+        cameraModal.addEventListener('click', function (e) {
+          if (e.target === cameraModal) {
+            closeCameraModal();
+          }
+        });
+      }
+
+      if (switchCameraBtn) {
+        switchCameraBtn.addEventListener('click', function () {
+          preferredFacingMode = preferredFacingMode === 'environment' ? 'user' : 'environment';
+          startLiveCamera(preferredFacingMode);
+        });
+      }
+
+      if (captureSheetBtn) {
+        captureSheetBtn.addEventListener('click', function () {
+          if (!cameraVideo || !cameraVideo.videoWidth || !cameraVideo.videoHeight) {
+            alert('انتظر ثانية حتى يظهر بث الكاميرا بوضوح.');
+            return;
+          }
+          const canvas = document.createElement('canvas');
+          canvas.width = cameraVideo.videoWidth;
+          canvas.height = cameraVideo.videoHeight;
+          const ctx = canvas.getContext('2d');
+          if (!ctx) return;
+          ctx.drawImage(cameraVideo, 0, 0, canvas.width, canvas.height);
+          const dataUrl = canvas.toDataURL('image/jpeg', 0.92);
+          addDataUrlImage(dataUrl, 'image/jpeg');
+          if (cameraStatusText) {
+            cameraStatusText.textContent = `✅ تم التقاط الورقة رقم #${attachedImages.length}! يمكنك تصوير ورقة أخرى أو الإغلاق.`;
+          }
+        });
+      }
+
+      window.addEventListener('paste', function (e) {
+        const clip = e.clipboardData || window.clipboardData;
+        if (!clip || !clip.items) return;
+        const pastedFiles = [];
+        for (let i = 0; i < clip.items.length; i++) {
+          const item = clip.items[i];
+          if (item.type && item.type.indexOf('image') === 0) {
+            const blob = item.getAsFile();
+            if (blob) pastedFiles.push(blob);
+          }
+        }
+        if (pastedFiles.length) {
+          addImageFiles(pastedFiles);
+        }
+      });
+
+      if (clearAllImgsBtn) {
+        clearAllImgsBtn.addEventListener('click', function () {
+          attachedImages.length = 0;
+          if (imageFileInput) imageFileInput.value = '';
+          renderImagesGrid();
+        });
+      }
+
+      document.querySelectorAll('.sample-pill').forEach(function (pill) {
+        pill.addEventListener('click', function () {
+          const qInput = document.getElementById('questionInput');
+          if (qInput) qInput.value = pill.getAttribute('data-q') || '';
+          const subj = pill.getAttribute('data-subject') || 'تحديد تلقائي للمادة';
+          const sub = pill.getAttribute('data-sub') || null;
+          selectSubject(subj, sub);
+        });
+      });
+
+      const solveBtn = document.getElementById('solveBtn');
+      const loader = document.getElementById('loader');
+      const resultCard = document.getElementById('resultCard');
+      const answerPlaceholder = document.getElementById('answerPlaceholder');
+      const answerBody = document.getElementById('answerBody');
+
+      function setAnswerGlow(active) {
+        if (!resultCard) return;
+        if (active) {
+          resultCard.classList.add('answer-ready');
+        } else {
+          resultCard.classList.remove('answer-ready');
+        }
+      }
+
+      function showAnswerText(text) {
+        if (answerPlaceholder) answerPlaceholder.style.display = 'none';
+        if (answerBody) {
+          answerBody.textContent = text;
+          answerBody.style.display = 'block';
+        }
+        setAnswerGlow(true);
+        if (window.innerWidth <= 960 && resultCard) {
+          resultCard.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
+        }
+      }
+
+      function saveToHistory(subjectLabel, q, a) {
+        try {
+          const list = JSON.parse(storageGet('eles_history') || '[]');
+          list.unshift({
+            branch: subjectLabel,
+            q: q,
+            a: a,
+            time: new Date().toLocaleTimeString('ar-EG', { hour: '2-digit', minute: '2-digit' })
+          });
+          if (list.length > 15) list.pop();
+          storageSet('eles_history', JSON.stringify(list));
+          renderHistory();
+        } catch (e) {}
+      }
+
+      function renderHistory() {
+        const card = document.getElementById('historyCard');
+        const container = document.getElementById('historyList');
+        if (!card || !container) return;
+        let list = [];
+        try {
+          list = JSON.parse(storageGet('eles_history') || '[]');
+        } catch (e) {
+          list = [];
+        }
+        if (!Array.isArray(list) || !list.length) {
+          card.style.display = 'none';
+          return;
+        }
+        card.style.display = 'block';
+        container.innerHTML = '';
+        list.forEach(function (item) {
+          const div = document.createElement('div');
+          div.className = 'history-item';
+          div.innerHTML = `<div class="history-meta"><span>${item.branch}</span><span>${item.time}</span></div><div class="history-q">${item.q}</div>`;
+          div.addEventListener('click', function () {
+            showAnswerText(item.a);
+            if (resultCard) {
+              resultCard.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
+            }
+          });
+          container.appendChild(div);
+        });
+      }
+
+      const clearHistoryBtn = document.getElementById('clearHistoryBtn');
+      if (clearHistoryBtn) {
+        clearHistoryBtn.addEventListener('click', function () {
+          storageRemove('eles_history');
+          renderHistory();
+        });
+      }
+
+      if (solveBtn) {
+        solveBtn.addEventListener('click', async function () {
+          const currentUser = storageGet('eles_logged_user') || '';
+          if (!Object.prototype.hasOwnProperty.call(REGISTERED_USERS, currentUser) || !isUserAllowedOnCurrentDevice(currentUser)) {
+            storageRemove('eles_logged_user');
+            applyAuthState('');
+            return;
+          }
+
+          const apiKey = ((apiKeyInput && apiKeyInput.value) || storageGet('eles_gemini_key') || '').trim();
+          const qInput = document.getElementById('questionInput');
+          const qText = (qInput && qInput.value ? qInput.value : '').trim();
+
+          if (!apiKey) {
+            alert('من فضلك أدخل مفتاح Gemini API المجاني في الأعلى أولاً ليتمكن البرنامج من حل الأسئلة.');
+            if (apiKeyInput) apiKeyInput.focus();
+            return;
+          }
+
+          if (!qText && !attachedImages.length) {
+            alert('من فضلك اكتب السؤال أو صوّر الورقة / ارفع صورة واحدة أو أكثر أولاً.');
+            return;
+          }
+
+          const fullSubjectLabel = selectedSubTopic
+            ? `${selectedSubject} (${selectedSubTopic})`
+            : selectedSubject;
+
+          solveBtn.disabled = true;
+          setAnswerGlow(false);
+          if (loader) {
+            loader.textContent = attachedImages.length > 1
+              ? `⏳ جارٍ مراجعة منهج أولى ثانوي وحل ${attachedImages.length} صورة في (${fullSubjectLabel})...`
+              : `⏳ جارٍ مراجعة منهج أولى ثانوي وحل السؤال في (${fullSubjectLabel})...`;
+            loader.style.display = 'block';
+          }
+          if (answerPlaceholder) answerPlaceholder.style.display = 'none';
+          if (answerBody) answerBody.style.display = 'none';
+
+          const styleInstruction = selectedMode === 'detailed'
+            ? 'ابدأ بالإجابة الصحيحة الواضحة والمحددة أولاً، ثم تحقق من الحسابات أو القاعدة أو المفهوم العلمي وفق المنهج المصري للصف الأول الثانوي خطوة بخطوة، ووضّح سبب استبعاد الاختيارات الأخرى باختصار دقيق.'
+            : 'قدّم الإجابة الصحيحة النهائية بوضوح ومباشرة مع ذكر القانون أو القاعدة أو السبب المنهجي في سطر واحد دقيق.';
+
+          const multiInstruction = attachedImages.length > 1
+            ? `تم إرفاق ${attachedImages.length} صور مرتبة من (صورة رقم 1) إلى (صورة رقم ${attachedImages.length}). قسّم الإجابة تحت عناوين واضحة مرقمة لكل صورة (مثلاً: ### حل الصورة رقم 1، ### حل الصورة رقم 2...) وحل كل سؤال بداخلها بدقة منهجية.`
+            : 'اقرأ الورقة أو السؤال الموجود في الصورة وحله بدقة منهجية.';
+
+          const systemPrompt = `أنت معلم خبير ومراجع منهجي لجميع مواد الصف الأول الثانوي في النظام التعليمي المصري (عربي، رياضيات، فيزياء، كيمياء، أحياء، تاريخ، جغرافيا، فلسفة ومنطق، لغات).
+المادة / التخصص: ${fullSubjectLabel}.
+قواعد الدقة المنهجية:
+1. راجع المعطيات والقوانين والتعاريف والقواعد بدقة قبل اختيار الإجابة النهائية، ولا تتسرع في التخمين.
+2. في مسائل الفيزياء والكيمياء والرياضيات: اكتب القانون أو العلاقة أولاً، وعوّض بالأرقام والوحدات الصحيحة وتحقق من الناتج النهائي.
+3. في المواد الأدبية واللغوية: التزم بالمصطلحات والقواعد المقررة على الصف الأول الثانوي في مصر.
+${styleInstruction}
+${multiInstruction}
+اكتب بلغة عربية واضحة ومنظمة.`;
+
+          const questionPart = qText ? `
+
+نص السؤال / المطلوب:
+${qText}` : '';
+          const parts = [{ text: systemPrompt + questionPart }];
+
+          attachedImages.forEach(function (imgObj, idx) {
+            parts.push({ text: `[صورة رقم ${idx + 1}]` });
+            parts.push({
+              inline_data: {
+                mime_type: imgObj.mimeType || 'image/png',
+                data: imgObj.base64
+              }
+            });
+          });
+
+          try {
+            const response = await fetch(`https://generativelanguage.googleapis.com/v1beta/models/gemini-3.5-flash-lite:generateContent?key=${encodeURIComponent(apiKey)}`, {
+              method: 'POST',
+              headers: { 'Content-Type': 'application/json' },
+              body: JSON.stringify({
+                contents: [{ parts: parts }]
+              })
+            });
+
+            const data = await response.json();
+            if (!response.ok) {
+              throw new Error((data.error && data.error.message) || 'حدث خطأ أثناء الاتصال بالخادم، تأكد من صحة مفتاح API.');
+            }
+
+            const answer = (data.candidates &&
+              data.candidates[0] &&
+              data.candidates[0].content &&
+              data.candidates[0].content.parts &&
+              data.candidates[0].content.parts[0] &&
+              data.candidates[0].content.parts[0].text) || 'لم يتم العثور على إجابة، حاول مرة أخرى.';
+
+            showAnswerText(answer);
+            const summaryLabel = attachedImages.length > 0
+              ? `${qText ? qText + ' | ' : ''}[${attachedImages.length} صورة]`
+              : qText;
+            saveToHistory(fullSubjectLabel, summaryLabel, answer);
+          } catch (err) {
+            showAnswerText('⚠️ خطأ: ' + err.message);
+          } finally {
+            solveBtn.disabled = false;
+            if (loader) loader.style.display = 'none';
+          }
+        });
+      }
+
+      const copyAnsBtn = document.getElementById('copyAnsBtn');
+      if (copyAnsBtn) {
+        copyAnsBtn.addEventListener('click', function () {
+          const text = answerBody ? answerBody.textContent : '';
+          if (navigator.clipboard && navigator.clipboard.writeText) {
+            navigator.clipboard.writeText(text).catch(function () {});
+          }
+          copyAnsBtn.textContent = '✅ تم النسخ';
+          setTimeout(function () {
+            copyAnsBtn.textContent = '📋 نسخ الإجابة';
+          }, 1800);
+        });
+      }
+
+
+      // Side Community Chat between registered users (synced across tabs/windows on same origin + localStorage)
+      const openChatBtn = document.getElementById('openChatBtn');
+      const closeChatBtn = document.getElementById('closeChatBtn');
+      const chatDrawer = document.getElementById('chatDrawer');
+      const chatMessagesBox = document.getElementById('chatMessagesBox');
+      const chatForm = document.getElementById('chatForm');
+      const chatInput = document.getElementById('chatInput');
+      const chatUnreadBadge = document.getElementById('chatUnreadBadge');
+      const chatCurrentUserLabel = document.getElementById('chatCurrentUserLabel');
+      const chatMsgCountLabel = document.getElementById('chatMsgCountLabel');
+
+      let unreadChatCount = 0;
+      const CHAT_STORAGE_KEY = 'eles_community_chat_messages';
+      const chatChannel = (typeof BroadcastChannel !== 'undefined')
+        ? new BroadcastChannel('eles_community_chat_channel')
+        : null;
+
+      function getChatMessages() {
+        try {
+          const parsed = JSON.parse(storageGet(CHAT_STORAGE_KEY) || '[]');
+          return Array.isArray(parsed) ? parsed : [];
+        } catch (e) {
+          return [];
+        }
+      }
+
+      function saveChatMessages(msgs) {
+        const trimmed = msgs.slice(-100);
+        storageSet(CHAT_STORAGE_KEY, JSON.stringify(trimmed));
+        return trimmed;
+      }
+
+      function updateUnreadBadge() {
+        if (!chatUnreadBadge) return;
+        if (unreadChatCount > 0) {
+          chatUnreadBadge.textContent = String(unreadChatCount);
+          chatUnreadBadge.style.display = 'inline-block';
+        } else {
+          chatUnreadBadge.style.display = 'none';
+        }
+      }
+
+      function renderChatMessages(scrollToBottom) {
+        if (!chatMessagesBox) return;
+        const currentUser = storageGet('eles_logged_user') || '';
+        if (chatCurrentUserLabel) {
+          chatCurrentUserLabel.textContent = currentUser ? `🟢 ${currentUser}` : '🟢 متصل';
+        }
+        const messages = getChatMessages();
+        if (chatMsgCountLabel) {
+          chatMsgCountLabel.textContent = `${messages.length} رسالة`;
+        }
+        chatMessagesBox.innerHTML = '';
+        if (!messages.length) {
+          const emptyDiv = document.createElement('div');
+          emptyDiv.className = 'chat-empty';
+          emptyDiv.textContent = 'لا توجد رسائل بعد. ابدأ المحادثة مع زملائك الآن!';
+          chatMessagesBox.appendChild(emptyDiv);
+          return;
+        }
+
+        messages.forEach(function (msg) {
+          const isMine = msg.sender === currentUser;
+          const bubble = document.createElement('div');
+          bubble.className = 'chat-msg ' + (isMine ? 'mine' : 'other');
+
+          const meta = document.createElement('div');
+          meta.className = 'chat-msg-meta';
+
+          const senderSpan = document.createElement('span');
+          senderSpan.className = 'chat-msg-sender';
+          senderSpan.textContent = isMine ? `أنت (${msg.sender})` : msg.sender;
+
+          const rightWrap = document.createElement('span');
+          rightWrap.className = 'chat-msg-top-right';
+
+          const timeSpan = document.createElement('span');
+          timeSpan.textContent = msg.time || '';
+
+          rightWrap.appendChild(timeSpan);
+
+          if (isMine && msg.id) {
+            const delBtn = document.createElement('button');
+            delBtn.type = 'button';
+            delBtn.className = 'chat-del-btn';
+            delBtn.textContent = '✕';
+            delBtn.title = 'حذف الرسالة';
+            delBtn.addEventListener('click', function (ev) {
+              ev.stopPropagation();
+              deleteSingleChatMessage(msg.id);
+            });
+            rightWrap.appendChild(delBtn);
+          }
+
+          meta.appendChild(senderSpan);
+          meta.appendChild(rightWrap);
+
+          const textDiv = document.createElement('div');
+          textDiv.textContent = msg.text;
+
+          bubble.appendChild(meta);
+          bubble.appendChild(textDiv);
+          chatMessagesBox.appendChild(bubble);
+        });
+
+        if (scrollToBottom) {
+          chatMessagesBox.scrollTop = chatMessagesBox.scrollHeight;
+        }
+      }
+
+      function openChatDrawer() {
+        if (!chatDrawer) return;
+        chatDrawer.classList.add('open');
+        unreadChatCount = 0;
+        updateUnreadBadge();
+        renderChatMessages(true);
+        if (chatInput) chatInput.focus();
+      }
+
+      function closeChatDrawer() {
+        if (!chatDrawer) return;
+        chatDrawer.classList.remove('open');
+      }
+
+      if (openChatBtn) {
+        openChatBtn.addEventListener('click', openChatDrawer);
+      }
+      if (closeChatBtn) {
+        closeChatBtn.addEventListener('click', closeChatDrawer);
+      }
+
+      if (chatForm) {
+        chatForm.addEventListener('submit', function (e) {
+          e.preventDefault();
+          const currentUser = storageGet('eles_logged_user') || '';
+          if (!Object.prototype.hasOwnProperty.call(REGISTERED_USERS, currentUser) || !isUserAllowedOnCurrentDevice(currentUser)) {
+            applyAuthState('');
+            return;
+          }
+          const text = (chatInput && chatInput.value ? chatInput.value : '').trim();
+          if (!text) return;
+
+          const messages = getChatMessages();
+          const newMsg = {
+            id: Date.now() + '_' + Math.random().toString(36).slice(2, 6),
+            sender: currentUser,
+            text: text,
+            time: new Date().toLocaleTimeString('ar-EG', { hour: '2-digit', minute: '2-digit' })
+          };
+          messages.push(newMsg);
+          saveChatMessages(messages);
+          if (chatInput) chatInput.value = '';
+          renderChatMessages(true);
+
+          if (chatChannel) {
+            chatChannel.postMessage({ type: 'new_chat_message', message: newMsg });
+          }
+          if (typeof syncChatMessageToCloud === 'function') {
+            syncChatMessageToCloud(newMsg);
+          }
+        });
+      }
+
+
+      async function syncChatListToCloud(msgs) {
+        if (!FIREBASE_DB_URL) return;
+        const baseUrl = FIREBASE_DB_URL.replace(/\/+$/, '');
+        try {
+          if (!msgs || !msgs.length) {
+            await fetch(`${baseUrl}/chat.json`, { method: 'DELETE' });
+            return;
+          }
+          const mapObj = {};
+          msgs.forEach(function (m, i) {
+            const key = m.id || ('msg_' + i);
+            mapObj[key] = m;
+          });
+          await fetch(`${baseUrl}/chat.json`, {
+            method: 'PUT',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify(mapObj)
+          });
+        } catch (e) {}
+      }
+
+      async function deleteSingleChatMessage(msgId) {
+        const currentUser = storageGet('eles_logged_user') || '';
+        const list = getChatMessages();
+        const target = list.find(function (m) { return m && m.id === msgId; });
+        if (!target || target.sender !== currentUser) return;
+        const filtered = list.filter(function (m) { return m && m.id !== msgId; });
+        saveChatMessages(filtered);
+        renderChatMessages(false);
+        if (chatChannel) {
+          chatChannel.postMessage({ type: 'chat_updated', messages: filtered });
+        }
+        if (FIREBASE_DB_URL) {
+          const baseUrl = FIREBASE_DB_URL.replace(/\/+$/, '');
+          try {
+            await fetch(`${baseUrl}/chat/${encodeURIComponent(String(msgId))}.json`, {
+              method: 'DELETE'
+            });
+          } catch (e) {}
+        }
+      }
+
+      const CLEAR_APPROVER = "es_student05";
+      const CLEAR_REQ_STORAGE_KEY = 'eles_chat_clear_request';
+      const chatClearReqBox = document.getElementById('chatClearReqBox');
+      const chatClearReqText = document.getElementById('chatClearReqText');
+      const chatClearReqActions = document.getElementById('chatClearReqActions');
+      const approveClearChatBtn = document.getElementById('approveClearChatBtn');
+      const rejectClearChatBtn = document.getElementById('rejectClearChatBtn');
+
+      function getLocalClearRequest() {
+        try {
+          const parsed = JSON.parse(storageGet(CLEAR_REQ_STORAGE_KEY) || 'null');
+          return parsed && typeof parsed === 'object' ? parsed : null;
+        } catch (e) {
+          return null;
+        }
+      }
+
+      function saveLocalClearRequest(reqObj) {
+        if (!reqObj) {
+          storageRemove(CLEAR_REQ_STORAGE_KEY);
+        } else {
+          storageSet(CLEAR_REQ_STORAGE_KEY, JSON.stringify(reqObj));
+        }
+      }
+
+      async function syncClearRequestToCloud(reqObj) {
+        if (!FIREBASE_DB_URL) return;
+        const baseUrl = FIREBASE_DB_URL.replace(/\/+$/, '');
+        try {
+          if (!reqObj) {
+            await fetch(`${baseUrl}/clearRequest.json`, { method: 'DELETE' });
+          } else {
+            await fetch(`${baseUrl}/clearRequest.json`, {
+              method: 'PUT',
+              headers: { 'Content-Type': 'application/json' },
+              body: JSON.stringify(reqObj)
+            });
+          }
+        } catch (e) {}
+      }
+
+      function renderClearRequestUI() {
+        if (!chatClearReqBox || !chatClearReqText || !chatClearReqActions) return;
+        const currentUser = storageGet('eles_logged_user') || '';
+        const req = getLocalClearRequest();
+        if (!req || req.status !== 'pending') {
+          chatClearReqBox.style.display = 'none';
+          return;
+        }
+        const requesterLabel = typeof getUserDisplayLabel === 'function' ? getUserDisplayLabel(req.requestedBy) : req.requestedBy;
+        if (currentUser === CLEAR_APPROVER) {
+          chatClearReqBox.style.display = 'block';
+          chatClearReqText.textContent = `📩 طلب مسح الشات من (${requesterLabel}). هل توافق على مسح جميع الرسائل؟`;
+          chatClearReqActions.style.display = 'flex';
+        } else if (currentUser === req.requestedBy) {
+          chatClearReqBox.style.display = 'block';
+          const approverLabel = typeof getUserDisplayLabel === 'function' ? getUserDisplayLabel(CLEAR_APPROVER) : CLEAR_APPROVER;
+          chatClearReqText.textContent = `⏳ تم إرسال طلب مسح الشات إلى الحساب رقم 5 (${approverLabel}) وفي انتظار موافقته أو رفضه.`;
+          chatClearReqActions.style.display = 'none';
+        } else {
+          chatClearReqBox.style.display = 'none';
+        }
+      }
+
+      const clearChatBtn = document.getElementById('clearChatBtn');
+      if (clearChatBtn) {
+        clearChatBtn.addEventListener('click', async function () {
+          const currentUser = storageGet('eles_logged_user') || '';
+          if (!currentUser) return;
+          const msgs = getChatMessages();
+          if (!msgs.length) {
+            alert('الشات فارغ بالفعل ولا توجد رسائل لمسحها.');
+            return;
+          }
+          if (currentUser === CLEAR_APPROVER) {
+            const ok = confirm('هل تريد مسح جميع رسائل الشات للجميع الآن؟');
+            if (!ok) return;
+            saveChatMessages([]);
+            renderChatMessages(false);
+            saveLocalClearRequest(null);
+            renderClearRequestUI();
+            if (chatChannel) {
+              chatChannel.postMessage({ type: 'chat_updated', messages: [] });
+              chatChannel.postMessage({ type: 'clear_request_updated', request: null });
+            }
+            await syncChatListToCloud([]);
+            await syncClearRequestToCloud(null);
+            return;
+          }
+          const okReq = confirm(`سيتم إرسال طلب مسح الشات إلى الحساب رقم 5 (${CLEAR_APPROVER}) للموافقة أو الرفض. هل تريد المتابعة؟`);
+          if (!okReq) return;
+          const reqObj = {
+            id: 'req_' + Date.now(),
+            requestedBy: currentUser,
+            status: 'pending',
+            createdAt: Date.now()
+          };
+          saveLocalClearRequest(reqObj);
+          renderClearRequestUI();
+          if (chatChannel) {
+            chatChannel.postMessage({ type: 'clear_request_updated', request: reqObj });
+          }
+          await syncClearRequestToCloud(reqObj);
+        });
+      }
+
+      if (approveClearChatBtn) {
+        approveClearChatBtn.addEventListener('click', async function () {
+          const currentUser = storageGet('eles_logged_user') || '';
+          if (currentUser !== CLEAR_APPROVER) return;
+          const req = getLocalClearRequest();
+          if (!req || req.status !== 'pending') return;
+
+          saveChatMessages([]);
+          renderChatMessages(false);
+          saveLocalClearRequest(null);
+          renderClearRequestUI();
+
+          if (chatChannel) {
+            chatChannel.postMessage({ type: 'chat_updated', messages: [] });
+            chatChannel.postMessage({ type: 'clear_request_updated', request: null });
+          }
+          await syncChatListToCloud([]);
+          await syncClearRequestToCloud(null);
+        });
+      }
+
+      if (rejectClearChatBtn) {
+        rejectClearChatBtn.addEventListener('click', async function () {
+          const currentUser = storageGet('eles_logged_user') || '';
+          if (currentUser !== CLEAR_APPROVER) return;
+          const req = getLocalClearRequest();
+          if (!req || req.status !== 'pending') return;
+
+          const rejectedObj = Object.assign({}, req, { status: 'rejected', decidedAt: Date.now() });
+          saveLocalClearRequest(rejectedObj);
+          renderClearRequestUI();
+
+          const requesterLabel = typeof getUserDisplayLabel === 'function' ? getUserDisplayLabel(req.requestedBy) : req.requestedBy;
+          alert(`تم رفض طلب مسح الشات المرسل من (${requesterLabel}) ولم يتم مسح الرسائل.`);
+
+          if (chatChannel) {
+            chatChannel.postMessage({ type: 'clear_request_updated', request: rejectedObj });
+          }
+          await syncClearRequestToCloud(null);
+        });
+      }
+
+      function handleIncomingChatSync() {
+        const isOpen = chatDrawer && chatDrawer.classList.contains('open');
+        if (!isOpen) {
+          unreadChatCount += 1;
+          updateUnreadBadge();
+        }
+        renderChatMessages(Boolean(isOpen));
+      }
+
+      if (chatChannel) {
+        chatChannel.addEventListener('message', function (ev) {
+          if (!ev.data) return;
+          if (ev.data.type === 'new_chat_message') {
+            handleIncomingChatSync();
+          } else if (ev.data.type === 'chat_updated' && Array.isArray(ev.data.messages)) {
+            saveChatMessages(ev.data.messages);
+            renderChatMessages(false);
+          } else if (ev.data.type === 'clear_request_updated') {
+            saveLocalClearRequest(ev.data.request || null);
+            renderClearRequestUI();
+          }
+        });
+      }
+
+      window.addEventListener('storage', function (ev) {
+        if (ev.key === CHAT_STORAGE_KEY) {
+          handleIncomingChatSync();
+        }
+      });
+
+      renderChatMessages(true);
+
+
+      // Optional cloud database URL (Firebase Realtime Database) for cross-device live sync.
+      // Leave empty to use localStorage + BroadcastChannel across open tabs on this device.
+      const FIREBASE_DB_URL = "https://el-es-47c43-default-rtdb.firebaseio.com";
+
+      const PROFILES_STORAGE_KEY = 'eles_shared_user_profiles';
+      const profilesChannel = (typeof BroadcastChannel !== 'undefined')
+        ? new BroadcastChannel('eles_shared_profiles_channel')
+        : null;
+
+      function getSharedProfilesMap() {
+        try {
+          const parsed = JSON.parse(storageGet(PROFILES_STORAGE_KEY) || '{}');
+          return parsed && typeof parsed === 'object' ? parsed : {};
+        } catch (e) {
+          return {};
+        }
+      }
+
+      function saveSharedProfilesMap(map) {
+        storageSet(PROFILES_STORAGE_KEY, JSON.stringify(map));
+      }
+
+      const DEFAULT_DISPLAY_NAMES = {
+        "es_student05": "اسلام"
+      };
+
+      function getUserDisplayLabel(username) {
+        if (!username) return '';
+        const profiles = getSharedProfilesMap();
+        const p = profiles[username];
+        const fallbackName = DEFAULT_DISPLAY_NAMES[username] || username;
+        const resolvedName = (p && p.displayName) ? p.displayName : fallbackName;
+        return (p && p.phone) ? `${resolvedName} (${p.phone})` : resolvedName;
+      }
+
+      function refreshUserUiEverywhere() {
+        const currentUser = storageGet('eles_logged_user') || '';
+        const isValid = Boolean(
+          currentUser &&
+          Object.prototype.hasOwnProperty.call(REGISTERED_USERS, currentUser) &&
+          isUserAllowedOnCurrentDevice(currentUser)
+        );
+        const profileBtn = document.getElementById('profileBtn');
+        if (activeUserBadge) {
+          if (isValid) {
+            activeUserBadge.textContent = `👤 ${getUserDisplayLabel(currentUser)}`;
+            activeUserBadge.style.display = 'inline-flex';
+          } else {
+            activeUserBadge.style.display = 'none';
+          }
+        }
+        if (profileBtn) {
+          profileBtn.style.display = isValid ? 'inline-flex' : 'none';
+        }
+        if (typeof renderChatMessages === 'function') {
+          renderChatMessages(false);
+        }
+      }
+
+      async function syncProfileToCloud(username, profileObj) {
+        if (!FIREBASE_DB_URL) return;
+        const baseUrl = FIREBASE_DB_URL.replace(/\/+$/, '');
+        try {
+          await fetch(`${baseUrl}/profiles/${encodeURIComponent(username)}.json`, {
+            method: 'PUT',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify(profileObj)
+          });
+        } catch (e) {}
+      }
+
+      async function syncChatMessageToCloud(msgObj) {
+        if (!FIREBASE_DB_URL || !msgObj) return;
+        const baseUrl = FIREBASE_DB_URL.replace(/\/+$/, '');
+        const msgKey = encodeURIComponent(String(msgObj.id || ('msg_' + Date.now())));
+        try {
+          await fetch(`${baseUrl}/chat/${msgKey}.json`, {
+            method: 'PUT',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify(msgObj)
+          });
+        } catch (e) {}
+      }
+
+      async function syncDeviceBindingToCloud(username, deviceId) {
+        if (!FIREBASE_DB_URL || !username || !deviceId) return;
+        const baseUrl = FIREBASE_DB_URL.replace(/\/+$/, '');
+        try {
+          await fetch(`${baseUrl}/deviceBindings/${encodeURIComponent(username)}.json`, {
+            method: 'PUT',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify(deviceId)
+          });
+        } catch (e) {}
+      }
+
+      async function pullCloudSyncData() {
+        if (!FIREBASE_DB_URL) return;
+        const baseUrl = FIREBASE_DB_URL.replace(/\/+$/, '');
+        try {
+          const [pRes, cRes, dRes, rRes] = await Promise.all([
+            fetch(`${baseUrl}/profiles.json`),
+            fetch(`${baseUrl}/chat.json?orderBy="$key"&limitToLast=100`),
+            fetch(`${baseUrl}/deviceBindings.json`),
+            fetch(`${baseUrl}/clearRequest.json`)
+          ]);
+          if (rRes && rRes.ok) {
+            const cloudReq = await rRes.json();
+            if (cloudReq && typeof cloudReq === 'object' && cloudReq.status === 'pending') {
+              saveLocalClearRequest(cloudReq);
+              renderClearRequestUI();
+            } else {
+              const curReq = getLocalClearRequest();
+              if (curReq && curReq.status === 'pending') {
+                saveLocalClearRequest(null);
+                renderClearRequestUI();
+              }
+            }
+          }
+          if (dRes.ok) {
+            const cloudBindings = await dRes.json();
+            if (cloudBindings && typeof cloudBindings === 'object') {
+              const mergedBindings = Object.assign({}, getDeviceBindingsMap(), cloudBindings);
+              saveDeviceBindingsMap(mergedBindings);
+              const registeredUsersList = Object.keys(mergedBindings).filter(function (k) {
+                return Boolean(mergedBindings[k]);
+              });
+              if (registeredUsersList.length) {
+                const localRecorded = getRecordedLogins();
+                registeredUsersList.forEach(function (u) {
+                  if (localRecorded.indexOf(u) === -1) localRecorded.push(u);
+                });
+                storageSet('eles_recorded_login_users', JSON.stringify(localRecorded));
+                updateRemainingCounterDisplay();
+              }
+              const cur = storageGet('eles_logged_user') || '';
+              if (cur && !isUserAllowedOnCurrentDevice(cur)) {
+                storageRemove('eles_logged_user');
+                applyAuthState('');
+              }
+            }
+          }
+          if (pRes.ok) {
+            const cloudProfiles = await pRes.json();
+            if (cloudProfiles && typeof cloudProfiles === 'object') {
+              const merged = Object.assign({}, getSharedProfilesMap(), cloudProfiles);
+              saveSharedProfilesMap(merged);
+              refreshUserUiEverywhere();
+            }
+          }
+          if (cRes.ok) {
+            const cloudChat = await cRes.json();
+            if (cloudChat === null) {
+              const localList = typeof getChatMessages === 'function' ? getChatMessages() : [];
+              if (localList.length && typeof saveChatMessages === 'function') {
+                saveChatMessages([]);
+                if (typeof renderChatMessages === 'function') {
+                  renderChatMessages(false);
+                }
+              }
+            } else if (cloudChat && typeof cloudChat === 'object') {
+              const cloudKeys = Object.keys(cloudChat).sort();
+              const cloudList = cloudKeys.map(function (k) { return cloudChat[k]; }).filter(function (m) {
+                return m && m.text;
+              });
+              const localList = typeof getChatMessages === 'function' ? getChatMessages() : [];
+              const byId = {};
+              cloudList.forEach(function (m) {
+                const key = m.id || (m.sender + '_' + m.time + '_' + m.text);
+                byId[key] = m;
+              });
+              localList.forEach(function (m) {
+                const key = m.id || (m.sender + '_' + m.time + '_' + m.text);
+                if (!byId[key]) byId[key] = m;
+              });
+              const mergedList = Object.keys(byId).map(function (k) { return byId[k]; }).sort(function (a, b) {
+                const ta = Number(String(a.id || '').split('_')[0]) || 0;
+                const tb = Number(String(b.id || '').split('_')[0]) || 0;
+                return ta - tb;
+              });
+              if (mergedList.length && typeof saveChatMessages === 'function') {
+                const prevJson = JSON.stringify(localList);
+                const saved = saveChatMessages(mergedList);
+                if (JSON.stringify(saved) !== prevJson && typeof renderChatMessages === 'function') {
+                  const isOpen = chatDrawer && chatDrawer.classList.contains('open');
+                  renderChatMessages(Boolean(isOpen));
+                }
+              }
+            }
+          }
+        } catch (e) {}
+      }
+
+      const profileBtn = document.getElementById('profileBtn');
+      const profileModal = document.getElementById('profileModal');
+      const closeProfileBtn = document.getElementById('closeProfileBtn');
+      const profileForm = document.getElementById('profileForm');
+      const profileDisplayName = document.getElementById('profileDisplayName');
+      const profilePhone = document.getElementById('profilePhone');
+
+      function openProfileModal() {
+        const currentUser = storageGet('eles_logged_user') || '';
+        if (!currentUser || !profileModal) return;
+        const existing = getSharedProfilesMap()[currentUser] || {};
+        if (profileDisplayName) profileDisplayName.value = existing.displayName || currentUser;
+        if (profilePhone) profilePhone.value = existing.phone || '';
+        profileModal.classList.add('open');
+        if (profileDisplayName) profileDisplayName.focus();
+      }
+
+      function closeProfileModal() {
+        if (profileModal) profileModal.classList.remove('open');
+      }
+
+      if (profileBtn) profileBtn.addEventListener('click', openProfileModal);
+      if (closeProfileBtn) closeProfileBtn.addEventListener('click', closeProfileModal);
+      if (profileModal) {
+        profileModal.addEventListener('click', function (e) {
+          if (e.target === profileModal) closeProfileModal();
+        });
+      }
+
+      if (profileForm) {
+        profileForm.addEventListener('submit', async function (e) {
+          e.preventDefault();
+          const currentUser = storageGet('eles_logged_user') || '';
+          if (!Object.prototype.hasOwnProperty.call(REGISTERED_USERS, currentUser) || !isUserAllowedOnCurrentDevice(currentUser)) {
+            applyAuthState('');
+            return;
+          }
+          const nameVal = ((profileDisplayName && profileDisplayName.value) || '').trim() || currentUser;
+          const phoneVal = ((profilePhone && profilePhone.value) || '').trim();
+          const profileObj = {
+            username: currentUser,
+            displayName: nameVal,
+            phone: phoneVal,
+            updatedAt: Date.now()
+          };
+          const map = getSharedProfilesMap();
+          map[currentUser] = profileObj;
+          saveSharedProfilesMap(map);
+          refreshUserUiEverywhere();
+          if (profilesChannel) {
+            profilesChannel.postMessage({ type: 'profile_updated', username: currentUser, profile: profileObj });
+          }
+          await syncProfileToCloud(currentUser, profileObj);
+          closeProfileModal();
+        });
+      }
+
+      if (profilesChannel) {
+        profilesChannel.addEventListener('message', function (ev) {
+          if (ev.data && ev.data.type === 'profile_updated') {
+            refreshUserUiEverywhere();
+          }
+        });
+      }
+
+      window.addEventListener('storage', function (ev) {
+        if (ev.key === PROFILES_STORAGE_KEY) {
+          refreshUserUiEverywhere();
+        }
+      });
+
+      const origApplyAuthState = applyAuthState;
+      applyAuthState = function (username) {
+        origApplyAuthState(username);
+        refreshUserUiEverywhere();
+        if (typeof renderClearRequestUI === 'function') renderClearRequestUI();
+      };
+
+      const origRenderChatMessages = renderChatMessages;
+      renderChatMessages = function (scrollToBottom) {
+        origRenderChatMessages(scrollToBottom);
+        const currentUser = storageGet('eles_logged_user') || '';
+        if (chatCurrentUserLabel && currentUser) {
+          chatCurrentUserLabel.textContent = `🟢 ${getUserDisplayLabel(currentUser)}`;
+        }
+        const bubbles = chatMessagesBox ? chatMessagesBox.querySelectorAll('.chat-msg') : [];
+        const messages = getChatMessages();
+        bubbles.forEach(function (bubble, idx) {
+          const msg = messages[idx];
+          if (!msg) return;
+          const senderSpan = bubble.querySelector('.chat-msg-sender');
+          if (senderSpan) {
+            const label = getUserDisplayLabel(msg.sender);
+            senderSpan.textContent = msg.sender === currentUser ? `أنت (${label})` : label;
+          }
+        });
+      };
+
+
+
+      refreshUserUiEverywhere();
+      if (FIREBASE_DB_URL) {
+        pullCloudSyncData();
+        setInterval(pullCloudSyncData, 4000);
+      }
+
+      renderHistory();
+    })();
+  </script>
+</body>
+</html>
